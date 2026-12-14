@@ -16,12 +16,14 @@ BANNED = [
     (r"canonical test set(?! of)", "ambiguous: name the build"),
     (r"Bidirectional &", "duplicate propagation arm"),
     (r"Excluding every shared-origin pair", "unverifiable claim replaced by the pair list"),
+    (r"ARTIFACT-URL-TO-FILL", "artifact placeholder must be replaced by the real link"),
 ]
 
 REQUIRED = [
     "44,275", "21,533", "20,538", "9,031", "9,307",
     "0.579", "0.313", "0.565", "0.429", "0.216",
-    "all-positive", "No human gold standard", "ARTIFACT-URL-TO-FILL",
+    "all-positive", "No human gold standard",
+    "https://anonymous.4open.science/r/vuldb-752E/",
     "all-pair cross-target mean",
 ]
 

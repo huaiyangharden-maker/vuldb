@@ -26,10 +26,6 @@
 \newcommand{\fitwidth}[1]{\adjustbox{max width=\linewidth}{#1}}
 \newcommand{\cmark}{\textcolor{green!55!black}{\ding{51}}}
 \newcommand{\xmark}{\textcolor{red!75!black}{\ding{55}}}
-% Visible placeholder for the anonymized artifact URL. Replace the argument
-% before submission; it is intentionally rendered in red so that it cannot be
-% submitted unnoticed.
-\newcommand{\artifacturl}[1]{\textcolor{red}{\textbf{[#1]}}}
 
 \renewcommand{\topfraction}{0.95}
 \renewcommand{\bottomfraction}{0.95}
@@ -696,7 +692,7 @@ Model & Setting & AUC & $\Delta$ \\
 We presented VulDS, a seven-language vulnerability dataset that records evidence for label review, follows call relations to recover related candidates, and separates training and evaluation data by fix-commit time. VulDS contains 21,533 library-level positive candidates, of which 20,538 enter a benchmark of 44,275 detection rows under the default Extended view. Its four evidence tiers support label inspection and view selection. Inter-procedural propagation broadens the set of vulnerability-related functions and preserves their call-path provenance, although its inclusion produces only marginal changes in downstream detection metrics. This result positions propagation as a coverage-oriented and auditable construction mechanism rather than a direct performance-enhancement technique. Joern static analysis and an independent blinded language-model review confirm that evidence-bearing tiers are consistent with a second view of the same code. Duplicate removal and chronological splitting keep the evaluation tied to later code, and cross-dataset deduplication keeps the comparison between datasets under a common boundary. Experiments with five pretrained code models on eight datasets show a mean AUC of 0.627 on the VulDS test set and 0.587 on the other datasets. The results show that cross-dataset detection remains substantially harder than in-dataset detection and that an audited boundary is necessary for realistic evaluation.
 
 \section*{Data availability}
-The dataset, construction pipeline, evaluation scripts, and the audit scripts behind every table are available in the anonymous review repository at \artifacturl{ARTIFACT-URL-TO-FILL}. The release contains the frozen dataset and its dataset card, the collection, denoising, labeling, propagation, and guard code with pinned model identifiers and prompts, the training and scoring scripts with the frozen-threshold protocol, and the scripts that regenerate every table. A \texttt{SHA256SUMS} file covers the frozen dataset and every result file, and \texttt{REPRODUCE.md} lists the commands that regenerate the cross-dataset, same-origin, operating-point, and propagation tables from the released result files.
+The dataset, construction pipeline, evaluation scripts, and the audit scripts behind every table are available in the anonymous review repository at \url{https://anonymous.4open.science/r/vuldb-752E/}. The release contains the frozen dataset and its dataset card, the collection, denoising, labeling, propagation, and guard code with pinned model identifiers and prompts, the training and scoring scripts with the frozen-threshold protocol, and the scripts that regenerate every table. A \texttt{SHA256SUMS} file covers the frozen dataset and every result file, and \texttt{REPRODUCE.md} lists the commands that regenerate the cross-dataset, same-origin, operating-point, and propagation tables from the released result files.
 
 \bibliographystyle{ACM-Reference-Format}
 % Prebuilt BibTeX output (main.bbl) is included directly to avoid a
