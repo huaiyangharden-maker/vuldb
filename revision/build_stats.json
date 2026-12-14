@@ -1,0 +1,7426 @@
+{
+ "pipeline_stats": {
+  "n_cves_seen": 42142,
+  "n_cves_no_patch_meta": 587,
+  "n_cves_time_rejected": 2350,
+  "n_cves_time_travel_blocked": 370,
+  "n_cves_denoise_rejected": 280,
+  "n_cves_pure_test": 96,
+  "n_cves_too_large": 1146,
+  "n_cves_no_function": 16045,
+  "n_cves_errors": 0,
+  "n_llm_rejected": 2028,
+  "n_llm_rejected_label": 1989,
+  "n_llm_rejected_undecidable": 21,
+  "n_llm_rejected_lowconf": 18,
+  "n_llm_errors": 5466,
+  "n_llm_budget_stopped": 0,
+  "n_samples": 21753,
+  "n_pre_llm_dedup_removed": 669,
+  "n_pre_merge": 21766
+ },
+ "split_stats": {
+  "n_total_input": 21753,
+  "n_after_dedup": 21753,
+  "n_train": 15228,
+  "n_val": 2174,
+  "n_test": 4351,
+  "n_commits": 8029,
+  "cross_commit_overlap": 0,
+  "per_stratum": {
+   "javascript|CWE-347": {
+    "train": 22,
+    "val": 6,
+    "test": 3
+   },
+   "c|CWE-362": {
+    "train": 57,
+    "val": 12,
+    "test": 11
+   },
+   "c|CWE-834": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-476": {
+    "train": 220,
+    "val": 28,
+    "test": 36
+   },
+   "c|CWE-252": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-20": {
+    "train": 72,
+    "val": 1,
+    "test": 20
+   },
+   "c|CWE-129": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-125": {
+    "train": 304,
+    "val": 30,
+    "test": 73
+   },
+   "c|CWE-189": {
+    "train": 22,
+    "val": 4,
+    "test": 5
+   },
+   "java|CWE-611": {
+    "train": 87,
+    "val": 4,
+    "test": 6
+   },
+   "c|CWE-319": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-787": {
+    "train": 202,
+    "val": 13,
+    "test": 62
+   },
+   "c|CWE-400": {
+    "train": 114,
+    "val": 11,
+    "test": 32
+   },
+   "cpp|CWE-125": {
+    "train": 104,
+    "val": 38,
+    "test": 13
+   },
+   "c|CWE-835": {
+    "train": 29,
+    "val": 4,
+    "test": 8
+   },
+   "c|CWE-415": {
+    "train": 66,
+    "val": 4,
+    "test": 36
+   },
+   "c|CWE-908": {
+    "train": 23,
+    "val": 2,
+    "test": 0
+   },
+   "c|CWE-401": {
+    "train": 40,
+    "val": 3,
+    "test": 6
+   },
+   "c|CWE-190": {
+    "train": 152,
+    "val": 19,
+    "test": 7
+   },
+   "c|CWE-416": {
+    "train": 348,
+    "val": 21,
+    "test": 59
+   },
+   "c|CWE-79": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-770": {
+    "train": 79,
+    "val": 7,
+    "test": 11
+   },
+   "javascript|CWE-22": {
+    "train": 169,
+    "val": 60,
+    "test": 41
+   },
+   "c|CWE-78": {
+    "train": 29,
+    "val": 22,
+    "test": 1
+   },
+   "c|CWE-213": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-834": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-834": {
+    "train": 1,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-119": {
+    "train": 133,
+    "val": 6,
+    "test": 29
+   },
+   "go|CWE-834": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-835": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-369": {
+    "train": 7,
+    "val": 9,
+    "test": 10
+   },
+   "c|CWE-59": {
+    "train": 15,
+    "val": 4,
+    "test": 4
+   },
+   "c|CWE-457": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-601": {
+    "train": 14,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-78": {
+    "train": 88,
+    "val": 7,
+    "test": 50
+   },
+   "cpp|CWE-20": {
+    "train": 93,
+    "val": 2,
+    "test": 9
+   },
+   "c|CWE-732": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-862": {
+    "train": 47,
+    "val": 0,
+    "test": 12
+   },
+   "python|CWE-601": {
+    "train": 90,
+    "val": 15,
+    "test": 20
+   },
+   "java|CWE-335": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-326": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-79": {
+    "train": 646,
+    "val": 65,
+    "test": 101
+   },
+   "cpp|CWE-89": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-326": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-674": {
+    "train": 33,
+    "val": 11,
+    "test": 2
+   },
+   "cpp|CWE-119": {
+    "train": 48,
+    "val": 10,
+    "test": 15
+   },
+   "python|CWE-312": {
+    "train": 18,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-416": {
+    "train": 45,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-126": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-295": {
+    "train": 18,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-20": {
+    "train": 121,
+    "val": 31,
+    "test": 23
+   },
+   "javascript|CWE-94": {
+    "train": 59,
+    "val": 7,
+    "test": 40
+   },
+   "c|CWE-667": {
+    "train": 15,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-338": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "c|NVD-CWE-noinfo": {
+    "train": 87,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-400": {
+    "train": 112,
+    "val": 20,
+    "test": 62
+   },
+   "java|CWE-79": {
+    "train": 106,
+    "val": 0,
+    "test": 19
+   },
+   "java|CWE-287": {
+    "train": 47,
+    "val": 1,
+    "test": 2
+   },
+   "javascript|CWE-59": {
+    "train": 10,
+    "val": 4,
+    "test": 1
+   },
+   "javascript|NVD-CWE-noinfo": {
+    "train": 44,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-172": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-74": {
+    "train": 61,
+    "val": 20,
+    "test": 5
+   },
+   "javascript|CWE-89": {
+    "train": 14,
+    "val": 13,
+    "test": 4
+   },
+   "c|CWE-203": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-22": {
+    "train": 48,
+    "val": 2,
+    "test": 14
+   },
+   "cpp|CWE-122": {
+    "train": 70,
+    "val": 1,
+    "test": 5
+   },
+   "c|CWE-1049": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-190": {
+    "train": 40,
+    "val": 8,
+    "test": 5
+   },
+   "python|NVD-CWE-noinfo": {
+    "train": 48,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-787": {
+    "train": 41,
+    "val": 9,
+    "test": 8
+   },
+   "go|CWE-20": {
+    "train": 102,
+    "val": 7,
+    "test": 3
+   },
+   "c|CWE-193": {
+    "train": 19,
+    "val": 1,
+    "test": 2
+   },
+   "c|CWE-770": {
+    "train": 75,
+    "val": 0,
+    "test": 7
+   },
+   "cpp|CWE-415": {
+    "train": 1,
+    "val": 0,
+    "test": 1
+   },
+   "cpp|CWE-770": {
+    "train": 11,
+    "val": 0,
+    "test": 9
+   },
+   "c|CWE-120": {
+    "train": 171,
+    "val": 0,
+    "test": 8
+   },
+   "c|CWE-665": {
+    "train": 4,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-22": {
+    "train": 310,
+    "val": 96,
+    "test": 158
+   },
+   "c|CWE-121": {
+    "train": 59,
+    "val": 17,
+    "test": 36
+   },
+   "c|CWE-909": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-862": {
+    "train": 18,
+    "val": 11,
+    "test": 23
+   },
+   "c|CWE-22": {
+    "train": 60,
+    "val": 0,
+    "test": 14
+   },
+   "c|CWE-269": {
+    "train": 2,
+    "val": 2,
+    "test": 0
+   },
+   "c|CWE-122": {
+    "train": 190,
+    "val": 49,
+    "test": 26
+   },
+   "rust|NVD-CWE-noinfo": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-79": {
+    "train": 291,
+    "val": 16,
+    "test": 80
+   },
+   "python|CWE-1333": {
+    "train": 51,
+    "val": 0,
+    "test": 8
+   },
+   "java|CWE-327": {
+    "train": 9,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-400": {
+    "train": 67,
+    "val": 3,
+    "test": 33
+   },
+   "c|CWE-354": {
+    "train": 7,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-772": {
+    "train": 1,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-840": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-131": {
+    "train": 12,
+    "val": 1,
+    "test": 5
+   },
+   "c|CWE-345": {
+    "train": 8,
+    "val": 4,
+    "test": 1
+   },
+   "rust|CWE-203": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-287": {
+    "train": 58,
+    "val": 13,
+    "test": 24
+   },
+   "java|NVD-CWE-noinfo": {
+    "train": 25,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-672": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-626": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-763": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-94": {
+    "train": 115,
+    "val": 18,
+    "test": 57
+   },
+   "cpp|CWE-825": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-121": {
+    "train": 12,
+    "val": 2,
+    "test": 5
+   },
+   "go|CWE-79": {
+    "train": 72,
+    "val": 10,
+    "test": 10
+   },
+   "c|CWE-347": {
+    "train": 21,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-Unknown": {
+    "train": 22,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-770": {
+    "train": 40,
+    "val": 1,
+    "test": 11
+   },
+   "c|CWE-706": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-436": {
+    "train": 2,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-444": {
+    "train": 55,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-755": {
+    "train": 10,
+    "val": 0,
+    "test": 2
+   },
+   "cpp|CWE-754": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-444": {
+    "train": 10,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-347": {
+    "train": 20,
+    "val": 0,
+    "test": 5
+   },
+   "python|CWE-306": {
+    "train": 34,
+    "val": 9,
+    "test": 61
+   },
+   "java|CWE-99": {
+    "train": 8,
+    "val": 2,
+    "test": 0
+   },
+   "java|CWE-285": {
+    "train": 36,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-601": {
+    "train": 17,
+    "val": 5,
+    "test": 2
+   },
+   "python|CWE-89": {
+    "train": 82,
+    "val": 26,
+    "test": 13
+   },
+   "python|CWE-285": {
+    "train": 48,
+    "val": 15,
+    "test": 9
+   },
+   "cpp|CWE-434": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-74": {
+    "train": 71,
+    "val": 2,
+    "test": 2
+   },
+   "java|CWE-284": {
+    "train": 35,
+    "val": 5,
+    "test": 1
+   },
+   "java|CWE-74": {
+    "train": 45,
+    "val": 4,
+    "test": 0
+   },
+   "java|CWE-90": {
+    "train": 8,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-295": {
+    "train": 9,
+    "val": 0,
+    "test": 8
+   },
+   "javascript|CWE-1321": {
+    "train": 165,
+    "val": 1,
+    "test": 38
+   },
+   "javascript|CWE-285": {
+    "train": 32,
+    "val": 2,
+    "test": 1
+   },
+   "cpp|CWE-295": {
+    "train": 18,
+    "val": 1,
+    "test": 0
+   },
+   "java|CWE-444": {
+    "train": 29,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-281": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-80": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-212": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-648": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-294": {
+    "train": 14,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-203": {
+    "train": 18,
+    "val": 0,
+    "test": 2
+   },
+   "cpp|CWE-276": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-522": {
+    "train": 8,
+    "val": 2,
+    "test": 0
+   },
+   "go|CWE-789": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-20": {
+    "train": 63,
+    "val": 0,
+    "test": 13
+   },
+   "java|CWE-22": {
+    "train": 176,
+    "val": 4,
+    "test": 33
+   },
+   "python|CWE-684": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-707": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-93": {
+    "train": 9,
+    "val": 2,
+    "test": 1
+   },
+   "javascript|CWE-502": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-476": {
+    "train": 81,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-532": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-434": {
+    "train": 19,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-22": {
+    "train": 135,
+    "val": 44,
+    "test": 64
+   },
+   "javascript|CWE-862": {
+    "train": 23,
+    "val": 28,
+    "test": 36
+   },
+   "c|CWE-74": {
+    "train": 19,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-681": {
+    "train": 1,
+    "val": 8,
+    "test": 2
+   },
+   "javascript|CWE-284": {
+    "train": 63,
+    "val": 11,
+    "test": 19
+   },
+   "javascript|CWE-345": {
+    "train": 20,
+    "val": 0,
+    "test": 4
+   },
+   "javascript|CWE-312": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-532": {
+    "train": 13,
+    "val": 2,
+    "test": 6
+   },
+   "go|CWE-347": {
+    "train": 48,
+    "val": 0,
+    "test": 5
+   },
+   "go|CWE-74": {
+    "train": 16,
+    "val": 1,
+    "test": 3
+   },
+   "javascript|CWE-352": {
+    "train": 62,
+    "val": 4,
+    "test": 4
+   },
+   "cpp|CWE-755": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-863": {
+    "train": 24,
+    "val": 26,
+    "test": 18
+   },
+   "c|CWE-276": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-823": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-120": {
+    "train": 26,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-191": {
+    "train": 21,
+    "val": 5,
+    "test": 2
+   },
+   "javascript|CWE-1236": {
+    "train": 13,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-863": {
+    "train": 26,
+    "val": 18,
+    "test": 28
+   },
+   "c|CWE-287": {
+    "train": 9,
+    "val": 0,
+    "test": 4
+   },
+   "c|CWE-330": {
+    "train": 23,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-20": {
+    "train": 65,
+    "val": 6,
+    "test": 38
+   },
+   "javascript|CWE-918": {
+    "train": 95,
+    "val": 55,
+    "test": 32
+   },
+   "c|CWE-863": {
+    "train": 26,
+    "val": 5,
+    "test": 3
+   },
+   "go|CWE-918": {
+    "train": 101,
+    "val": 11,
+    "test": 42
+   },
+   "go|CWE-1021": {
+    "train": 3,
+    "val": 0,
+    "test": 1
+   },
+   "cpp|CWE-843": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-59": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-125": {
+    "train": 11,
+    "val": 0,
+    "test": 6
+   },
+   "cpp|CWE-428": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-590": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-248": {
+    "train": 10,
+    "val": 12,
+    "test": 8
+   },
+   "python|CWE-Unknown": {
+    "train": 15,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-295": {
+    "train": 7,
+    "val": 0,
+    "test": 5
+   },
+   "python|CWE-502": {
+    "train": 150,
+    "val": 0,
+    "test": 47
+   },
+   "cpp|CWE-197": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-78": {
+    "train": 6,
+    "val": 2,
+    "test": 0
+   },
+   "go|CWE-755": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-670": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-400": {
+    "train": 19,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-200": {
+    "train": 144,
+    "val": 24,
+    "test": 23
+   },
+   "python|CWE-91": {
+    "train": 6,
+    "val": 0,
+    "test": 5
+   },
+   "java|CWE-200": {
+    "train": 60,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-176": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-117": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-617": {
+    "train": 37,
+    "val": 1,
+    "test": 3
+   },
+   "javascript|CWE-672": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-78": {
+    "train": 112,
+    "val": 25,
+    "test": 16
+   },
+   "python|CWE-287": {
+    "train": 72,
+    "val": 8,
+    "test": 28
+   },
+   "java|CWE-190": {
+    "train": 3,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-476": {
+    "train": 25,
+    "val": 13,
+    "test": 10
+   },
+   "go|CWE-682": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-88": {
+    "train": 31,
+    "val": 0,
+    "test": 3
+   },
+   "c|CWE-763": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-325": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-668": {
+    "train": 18,
+    "val": 1,
+    "test": 0
+   },
+   "java|CWE-346": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-77": {
+    "train": 5,
+    "val": 6,
+    "test": 0
+   },
+   "go|CWE-290": {
+    "train": 14,
+    "val": 0,
+    "test": 7
+   },
+   "go|CWE-59": {
+    "train": 16,
+    "val": 0,
+    "test": 13
+   },
+   "python|CWE-346": {
+    "train": 7,
+    "val": 7,
+    "test": 9
+   },
+   "java|CWE-400": {
+    "train": 31,
+    "val": 6,
+    "test": 8
+   },
+   "go|CWE-835": {
+    "train": 32,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-434": {
+    "train": 13,
+    "val": 0,
+    "test": 4
+   },
+   "java|CWE-538": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-129": {
+    "train": 8,
+    "val": 2,
+    "test": 5
+   },
+   "java|CWE-759": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-94": {
+    "train": 39,
+    "val": 0,
+    "test": 23
+   },
+   "javascript|CWE-601": {
+    "train": 24,
+    "val": 2,
+    "test": 4
+   },
+   "go|CWE-426": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-913": {
+    "train": 4,
+    "val": 0,
+    "test": 3
+   },
+   "cpp|CWE-Unknown": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-295": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-400": {
+    "train": 99,
+    "val": 2,
+    "test": 17
+   },
+   "cpp|CWE-200": {
+    "train": 22,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-613": {
+    "train": 17,
+    "val": 4,
+    "test": 7
+   },
+   "rust|CWE-444": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-378": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-681": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-77": {
+    "train": 66,
+    "val": 19,
+    "test": 35
+   },
+   "rust|CWE-22": {
+    "train": 49,
+    "val": 19,
+    "test": 47
+   },
+   "java|CWE-1321": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-352": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-617": {
+    "train": 48,
+    "val": 0,
+    "test": 1
+   },
+   "go|CWE-285": {
+    "train": 52,
+    "val": 3,
+    "test": 21
+   },
+   "go|NVD-CWE-noinfo": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-915": {
+    "train": 7,
+    "val": 13,
+    "test": 0
+   },
+   "javascript|CWE-115": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-527": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|NVD-CWE-noinfo": {
+    "train": 25,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-116": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-924": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-913": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-863": {
+    "train": 89,
+    "val": 14,
+    "test": 45
+   },
+   "python|CWE-611": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-200": {
+    "train": 81,
+    "val": 8,
+    "test": 38
+   },
+   "java|CWE-347": {
+    "train": 11,
+    "val": 6,
+    "test": 8
+   },
+   "c|CWE-134": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-131": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-369": {
+    "train": 34,
+    "val": 1,
+    "test": 0
+   },
+   "cpp|CWE-674": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1333": {
+    "train": 36,
+    "val": 1,
+    "test": 9
+   },
+   "cpp|CWE-312": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-665": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-908": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-203": {
+    "train": 22,
+    "val": 1,
+    "test": 9
+   },
+   "python|CWE-835": {
+    "train": 16,
+    "val": 3,
+    "test": 8
+   },
+   "go|CWE-362": {
+    "train": 20,
+    "val": 11,
+    "test": 7
+   },
+   "java|CWE-290": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-788": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-840": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-200": {
+    "train": 29,
+    "val": 1,
+    "test": 2
+   },
+   "python|CWE-918": {
+    "train": 153,
+    "val": 41,
+    "test": 132
+   },
+   "c|CWE-323": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-843": {
+    "train": 9,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-1236": {
+    "train": 9,
+    "val": 1,
+    "test": 0
+   },
+   "rust|CWE-427": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-441": {
+    "train": 13,
+    "val": 1,
+    "test": 0
+   },
+   "cpp|CWE-824": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-116": {
+    "train": 9,
+    "val": 0,
+    "test": 9
+   },
+   "java|CWE-209": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-23": {
+    "train": 4,
+    "val": 5,
+    "test": 2
+   },
+   "python|CWE-330": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-502": {
+    "train": 61,
+    "val": 4,
+    "test": 4
+   },
+   "javascript|CWE-843": {
+    "train": 3,
+    "val": 2,
+    "test": 0
+   },
+   "cpp|CWE-290": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-125": {
+    "train": 2,
+    "val": 1,
+    "test": 1
+   },
+   "go|CWE-200": {
+    "train": 80,
+    "val": 14,
+    "test": 26
+   },
+   "c|CWE-668": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-416": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-823": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-345": {
+    "train": 26,
+    "val": 0,
+    "test": 7
+   },
+   "python|CWE-352": {
+    "train": 88,
+    "val": 2,
+    "test": 7
+   },
+   "cpp|CWE-682": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-754": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-20": {
+    "train": 49,
+    "val": 5,
+    "test": 15
+   },
+   "python|CWE-116": {
+    "train": 13,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-77": {
+    "train": 38,
+    "val": 2,
+    "test": 16
+   },
+   "java|CWE-863": {
+    "train": 16,
+    "val": 0,
+    "test": 22
+   },
+   "c|CWE-1284": {
+    "train": 6,
+    "val": 3,
+    "test": 4
+   },
+   "java|CWE-829": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-276": {
+    "train": 22,
+    "val": 0,
+    "test": 7
+   },
+   "cpp|CWE-384": {
+    "train": 19,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-613": {
+    "train": 37,
+    "val": 7,
+    "test": 9
+   },
+   "python|CWE-327": {
+    "train": 8,
+    "val": 11,
+    "test": 11
+   },
+   "python|CWE-862": {
+    "train": 35,
+    "val": 17,
+    "test": 83
+   },
+   "javascript|CWE-384": {
+    "train": 24,
+    "val": 6,
+    "test": 1
+   },
+   "java|CWE-552": {
+    "train": 14,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-755": {
+    "train": 5,
+    "val": 1,
+    "test": 2
+   },
+   "go|CWE-269": {
+    "train": 26,
+    "val": 2,
+    "test": 6
+   },
+   "javascript|CWE-80": {
+    "train": 11,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-601": {
+    "train": 15,
+    "val": 0,
+    "test": 9
+   },
+   "python|CWE-209": {
+    "train": 15,
+    "val": 0,
+    "test": 4
+   },
+   "cpp|CWE-129": {
+    "train": 2,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-862": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-697": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-667": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-426": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-426": {
+    "train": 7,
+    "val": 1,
+    "test": 4
+   },
+   "c|CWE-1021": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-401": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-639": {
+    "train": 15,
+    "val": 3,
+    "test": 39
+   },
+   "rust|CWE-347": {
+    "train": 16,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-330": {
+    "train": 2,
+    "val": 2,
+    "test": 0
+   },
+   "cpp|CWE-362": {
+    "train": 6,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-89": {
+    "train": 3,
+    "val": 0,
+    "test": 4
+   },
+   "javascript|CWE-613": {
+    "train": 37,
+    "val": 2,
+    "test": 5
+   },
+   "cpp|CWE-284": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-193": {
+    "train": 4,
+    "val": 0,
+    "test": 3
+   },
+   "javascript|CWE-416": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-89": {
+    "train": 54,
+    "val": 7,
+    "test": 19
+   },
+   "cpp|CWE-918": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-840": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-532": {
+    "train": 36,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-552": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-269": {
+    "train": 5,
+    "val": 1,
+    "test": 2
+   },
+   "go|CWE-798": {
+    "train": 19,
+    "val": 0,
+    "test": 7
+   },
+   "javascript|CWE-754": {
+    "train": 12,
+    "val": 0,
+    "test": 4
+   },
+   "rust|CWE-191": {
+    "train": 3,
+    "val": 4,
+    "test": 0
+   },
+   "python|CWE-377": {
+    "train": 4,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-276": {
+    "train": 5,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-89": {
+    "train": 46,
+    "val": 5,
+    "test": 8
+   },
+   "python|CWE-250": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-363": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-786": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-212": {
+    "train": 7,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-78": {
+    "train": 54,
+    "val": 3,
+    "test": 10
+   },
+   "java|CWE-835": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-290": {
+    "train": 22,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-379": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-269": {
+    "train": 28,
+    "val": 4,
+    "test": 4
+   },
+   "java|CWE-665": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-214": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-805": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-911": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-552": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-321": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-824": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-295": {
+    "train": 27,
+    "val": 0,
+    "test": 3
+   },
+   "javascript|CWE-287": {
+    "train": 40,
+    "val": 1,
+    "test": 17
+   },
+   "cpp|CWE-670": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-367": {
+    "train": 10,
+    "val": 0,
+    "test": 15
+   },
+   "python|CWE-284": {
+    "train": 47,
+    "val": 12,
+    "test": 15
+   },
+   "java|CWE-77": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-324": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-922": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-532": {
+    "train": 15,
+    "val": 0,
+    "test": 5
+   },
+   "python|CWE-362": {
+    "train": 15,
+    "val": 0,
+    "test": 9
+   },
+   "go|CWE-732": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-707": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-770": {
+    "train": 23,
+    "val": 7,
+    "test": 3
+   },
+   "rust|CWE-668": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-212": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-697": {
+    "train": 6,
+    "val": 0,
+    "test": 4
+   },
+   "go|CWE-Unknown": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-306": {
+    "train": 28,
+    "val": 0,
+    "test": 30
+   },
+   "cpp|CWE-404": {
+    "train": 14,
+    "val": 0,
+    "test": 2
+   },
+   "python|CWE-120": {
+    "train": 15,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-192": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-788": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-126": {
+    "train": 33,
+    "val": 1,
+    "test": 7
+   },
+   "java|CWE-130": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-776": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-682": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-354": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-241": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-288": {
+    "train": 1,
+    "val": 10,
+    "test": 0
+   },
+   "go|CWE-120": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-918": {
+    "train": 54,
+    "val": 2,
+    "test": 11
+   },
+   "javascript|CWE-190": {
+    "train": 1,
+    "val": 0,
+    "test": 6
+   },
+   "javascript|CWE-1021": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-824": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-330": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-248": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-283": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-359": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-821": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-693": {
+    "train": 1,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-610": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-835": {
+    "train": 7,
+    "val": 0,
+    "test": 2
+   },
+   "rust|CWE-787": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-639": {
+    "train": 22,
+    "val": 6,
+    "test": 20
+   },
+   "python|CWE-670": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-306": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-252": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-209": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-521": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-252": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-617": {
+    "train": 1,
+    "val": 4,
+    "test": 0
+   },
+   "rust|CWE-674": {
+    "train": 13,
+    "val": 0,
+    "test": 7
+   },
+   "python|CWE-770": {
+    "train": 124,
+    "val": 17,
+    "test": 35
+   },
+   "go|CWE-330": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-707": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-674": {
+    "train": 15,
+    "val": 3,
+    "test": 2
+   },
+   "c|CWE-754": {
+    "train": 8,
+    "val": 1,
+    "test": 0
+   },
+   "rust|CWE-670": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-307": {
+    "train": 32,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-312": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-476": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-208": {
+    "train": 6,
+    "val": 7,
+    "test": 0
+   },
+   "java|CWE-359": {
+    "train": 15,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-522": {
+    "train": 11,
+    "val": 0,
+    "test": 5
+   },
+   "rust|CWE-400": {
+    "train": 45,
+    "val": 3,
+    "test": 6
+   },
+   "javascript|CWE-670": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-680": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-668": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-377": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-770": {
+    "train": 8,
+    "val": 16,
+    "test": 19
+   },
+   "python|CWE-307": {
+    "train": 12,
+    "val": 0,
+    "test": 3
+   },
+   "rust|CWE-190": {
+    "train": 6,
+    "val": 0,
+    "test": 5
+   },
+   "python|CWE-434": {
+    "train": 24,
+    "val": 0,
+    "test": 3
+   },
+   "c|CWE-327": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-620": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-75": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-862": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-404": {
+    "train": 45,
+    "val": 5,
+    "test": 33
+   },
+   "cpp|CWE-427": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1021": {
+    "train": 11,
+    "val": 2,
+    "test": 0
+   },
+   "python|CWE-614": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-756": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-125": {
+    "train": 6,
+    "val": 2,
+    "test": 11
+   },
+   "javascript|CWE-707": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-404": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-59": {
+    "train": 37,
+    "val": 8,
+    "test": 21
+   },
+   "python|CWE-384": {
+    "train": 5,
+    "val": 0,
+    "test": 3
+   },
+   "c|CWE-256": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1284": {
+    "train": 2,
+    "val": 3,
+    "test": 3
+   },
+   "java|CWE-668": {
+    "train": 15,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-287": {
+    "train": 24,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-524": {
+    "train": 13,
+    "val": 0,
+    "test": 2
+   },
+   "python|CWE-521": {
+    "train": 9,
+    "val": 2,
+    "test": 0
+   },
+   "cpp|CWE-287": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-704": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-1077": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-612": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-200": {
+    "train": 18,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-284": {
+    "train": 4,
+    "val": 0,
+    "test": 4
+   },
+   "rust|CWE-226": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-119": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-94": {
+    "train": 5,
+    "val": 8,
+    "test": 14
+   },
+   "go|CWE-669": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-23": {
+    "train": 27,
+    "val": 4,
+    "test": 9
+   },
+   "java|CWE-755": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-338": {
+    "train": 3,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-113": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-614": {
+    "train": 15,
+    "val": 0,
+    "test": 2
+   },
+   "python|CWE-305": {
+    "train": 18,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-648": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-648": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-269": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-118": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-532": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-284": {
+    "train": 25,
+    "val": 35,
+    "test": 18
+   },
+   "javascript|CWE-167": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-522": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-170": {
+    "train": 2,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-290": {
+    "train": 19,
+    "val": 1,
+    "test": 5
+   },
+   "c|CWE-75": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-80": {
+    "train": 4,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-86": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-83": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-434": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-116": {
+    "train": 23,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1125": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-95": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-697": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-202": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-754": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-1335": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-436": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-590": {
+    "train": 1,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-93": {
+    "train": 2,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-173": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-840": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-204": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-29": {
+    "train": 20,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-36": {
+    "train": 5,
+    "val": 1,
+    "test": 3
+   },
+   "c|CWE-1303": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-281": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-407": {
+    "train": 2,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-409": {
+    "train": 22,
+    "val": 0,
+    "test": 10
+   },
+   "javascript|CWE-1385": {
+    "train": 4,
+    "val": 1,
+    "test": 0
+   },
+   "java|CWE-1236": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-193": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-209": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-77": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-125": {
+    "train": 5,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-241": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-184": {
+    "train": 2,
+    "val": 8,
+    "test": 5
+   },
+   "javascript|CWE-798": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-209": {
+    "train": 8,
+    "val": 10,
+    "test": 0
+   },
+   "go|CWE-77": {
+    "train": 38,
+    "val": 0,
+    "test": 3
+   },
+   "go|CWE-416": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-789": {
+    "train": 5,
+    "val": 4,
+    "test": 12
+   },
+   "python|CWE-539": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-248": {
+    "train": 3,
+    "val": 0,
+    "test": 8
+   },
+   "python|CWE-15": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-732": {
+    "train": 5,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-787": {
+    "train": 3,
+    "val": 0,
+    "test": 6
+   },
+   "python|CWE-190": {
+    "train": 4,
+    "val": 2,
+    "test": 2
+   },
+   "python|CWE-683": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-93": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-50": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-617": {
+    "train": 5,
+    "val": 1,
+    "test": 0
+   },
+   "java|CWE-639": {
+    "train": 1,
+    "val": 5,
+    "test": 14
+   },
+   "go|CWE-552": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-521": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-253": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-285": {
+    "train": 2,
+    "val": 0,
+    "test": 5
+   },
+   "javascript|CWE-526": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-81": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-345": {
+    "train": 14,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-613": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-913": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1283": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-428": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-798": {
+    "train": 15,
+    "val": 0,
+    "test": 2
+   },
+   "python|CWE-311": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-252": {
+    "train": 1,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-201": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-410": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-325": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-311": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-94": {
+    "train": 9,
+    "val": 0,
+    "test": 14
+   },
+   "cpp|CWE-347": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-278": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-366": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-213": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-601": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-639": {
+    "train": 18,
+    "val": 3,
+    "test": 62
+   },
+   "go|CWE-306": {
+    "train": 10,
+    "val": 7,
+    "test": 26
+   },
+   "java|CWE-522": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-755": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-670": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-305": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-833": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-352": {
+    "train": 9,
+    "val": 9,
+    "test": 8
+   },
+   "go|CWE-191": {
+    "train": 8,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-248": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-680": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-640": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-732": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-532": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1336": {
+    "train": 33,
+    "val": 5,
+    "test": 2
+   },
+   "javascript|CWE-328": {
+    "train": 1,
+    "val": 0,
+    "test": 4
+   },
+   "c|CWE-182": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-253": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-776": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-345": {
+    "train": 16,
+    "val": 0,
+    "test": 9
+   },
+   "c|CWE-229": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-863": {
+    "train": 11,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-476": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-367": {
+    "train": 12,
+    "val": 0,
+    "test": 2
+   },
+   "cpp|CWE-436": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1220": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-130": {
+    "train": 2,
+    "val": 0,
+    "test": 3
+   },
+   "c|CWE-703": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-703": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-674": {
+    "train": 4,
+    "val": 7,
+    "test": 0
+   },
+   "javascript|CWE-203": {
+    "train": 3,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-23": {
+    "train": 15,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-1188": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-405": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-922": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-208": {
+    "train": 31,
+    "val": 0,
+    "test": 3
+   },
+   "rust|CWE-113": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-96": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-828": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-403": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-94": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-315": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-284": {
+    "train": 20,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-288": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-384": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-918": {
+    "train": 1,
+    "val": 5,
+    "test": 1
+   },
+   "javascript|CWE-300": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-409": {
+    "train": 36,
+    "val": 4,
+    "test": 14
+   },
+   "python|CWE-749": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-281": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-405": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-346": {
+    "train": 3,
+    "val": 0,
+    "test": 3
+   },
+   "go|CWE-457": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-127": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1188": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-706": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-190": {
+    "train": 1,
+    "val": 1,
+    "test": 2
+   },
+   "python|CWE-366": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-409": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-377": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-367": {
+    "train": 3,
+    "val": 4,
+    "test": 8
+   },
+   "go|CWE-787": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-91": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-401": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-732": {
+    "train": 15,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-776": {
+    "train": 9,
+    "val": 2,
+    "test": 0
+   },
+   "cpp|CWE-79": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-1287": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-294": {
+    "train": 5,
+    "val": 0,
+    "test": 6
+   },
+   "javascript|CWE-119": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-73": {
+    "train": 31,
+    "val": 4,
+    "test": 7
+   },
+   "go|CWE-942": {
+    "train": 2,
+    "val": 4,
+    "test": 0
+   },
+   "c|CWE-1325": {
+    "train": 6,
+    "val": 0,
+    "test": 8
+   },
+   "go|CWE-662": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-96": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-693": {
+    "train": 1,
+    "val": 0,
+    "test": 7
+   },
+   "rust|CWE-59": {
+    "train": 4,
+    "val": 0,
+    "test": 13
+   },
+   "javascript|CWE-201": {
+    "train": 20,
+    "val": 2,
+    "test": 6
+   },
+   "c|CWE-281": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-88": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-114": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-178": {
+    "train": 2,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-306": {
+    "train": 7,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-280": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-354": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-610": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-76": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-606": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-303": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-349": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-208": {
+    "train": 7,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-830": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1327": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-300": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-331": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-208": {
+    "train": 1,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-772": {
+    "train": 17,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-789": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-276": {
+    "train": 4,
+    "val": 16,
+    "test": 5
+   },
+   "javascript|CWE-476": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-829": {
+    "train": 1,
+    "val": 2,
+    "test": 11
+   },
+   "javascript|CWE-15": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-669": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-497": {
+    "train": 1,
+    "val": 3,
+    "test": 0
+   },
+   "python|CWE-274": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-154": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-73": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-307": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-204": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-78": {
+    "train": 5,
+    "val": 4,
+    "test": 10
+   },
+   "go|CWE-187": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-77": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-267": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-208": {
+    "train": 5,
+    "val": 12,
+    "test": 0
+   },
+   "python|CWE-61": {
+    "train": 3,
+    "val": 0,
+    "test": 12
+   },
+   "python|CWE-95": {
+    "train": 14,
+    "val": 0,
+    "test": 10
+   },
+   "go|CWE-502": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-117": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-116": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-362": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-290": {
+    "train": 8,
+    "val": 3,
+    "test": 3
+   },
+   "go|CWE-61": {
+    "train": 22,
+    "val": 0,
+    "test": 9
+   },
+   "rust|CWE-307": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-250": {
+    "train": 1,
+    "val": 2,
+    "test": 0
+   },
+   "javascript|CWE-405": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1057": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-328": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-1321": {
+    "train": 3,
+    "val": 1,
+    "test": 0
+   },
+   "java|CWE-36": {
+    "train": 4,
+    "val": 14,
+    "test": 0
+   },
+   "python|CWE-653": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-427": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-497": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-826": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-202": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-402": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-147": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-266": {
+    "train": 13,
+    "val": 8,
+    "test": 1
+   },
+   "go|CWE-327": {
+    "train": 6,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-185": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-1333": {
+    "train": 2,
+    "val": 3,
+    "test": 1
+   },
+   "c|CWE-434": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-346": {
+    "train": 2,
+    "val": 3,
+    "test": 4
+   },
+   "cpp|CWE-36": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-312": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-299": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-437": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-328": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-357": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-693": {
+    "train": 7,
+    "val": 4,
+    "test": 12
+   },
+   "python|CWE-97": {
+    "train": 15,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-328": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-427": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-459": {
+    "train": 2,
+    "val": 1,
+    "test": 0
+   },
+   "c|CWE-340": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-915": {
+    "train": 7,
+    "val": 3,
+    "test": 0
+   },
+   "go|CWE-405": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-672": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-843": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-113": {
+    "train": 3,
+    "val": 0,
+    "test": 3
+   },
+   "cpp|CWE-305": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-385": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-532": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-359": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-392": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-405": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-155": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-1240": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-276": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-281": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-248": {
+    "train": 2,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-266": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-1284": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-345": {
+    "train": 7,
+    "val": 2,
+    "test": 4
+   },
+   "c|CWE-426": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-459": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-23": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-266": {
+    "train": 6,
+    "val": 1,
+    "test": 4
+   },
+   "javascript|CWE-759": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-401": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-820": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-706": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-460": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-276": {
+    "train": 5,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-1100": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-277": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-749": {
+    "train": 2,
+    "val": 0,
+    "test": 6
+   },
+   "go|CWE-324": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "rust|CWE-328": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-472": {
+    "train": 3,
+    "val": 3,
+    "test": 4
+   },
+   "c|CWE-1025": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-440": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-1391": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-95": {
+    "train": 3,
+    "val": 5,
+    "test": 5
+   },
+   "rust|CWE-378": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-404": {
+    "train": 5,
+    "val": 6,
+    "test": 1
+   },
+   "go|CWE-1287": {
+    "train": 13,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-131": {
+    "train": 2,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-1188": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1287": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-338": {
+    "train": 5,
+    "val": 0,
+    "test": 5
+   },
+   "javascript|CWE-268": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-573": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-179": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-494": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-367": {
+    "train": 2,
+    "val": 17,
+    "test": 5
+   },
+   "go|CWE-367": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-94": {
+    "train": 9,
+    "val": 3,
+    "test": 3
+   },
+   "python|CWE-1023": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-212": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-552": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-288": {
+    "train": 8,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-124": {
+    "train": 6,
+    "val": 1,
+    "test": 2
+   },
+   "rust|CWE-201": {
+    "train": 2,
+    "val": 11,
+    "test": 0
+   },
+   "c|CWE-61": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-453": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-296": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-402": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-201": {
+    "train": 1,
+    "val": 3,
+    "test": 0
+   },
+   "javascript|CWE-178": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-501": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-303": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-1050": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-209": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1112": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-440": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-358": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-1336": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-140": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-290": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-331": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-119": {
+    "train": 1,
+    "val": 4,
+    "test": 0
+   },
+   "javascript|CWE-29": {
+    "train": 1,
+    "val": 3,
+    "test": 0
+   },
+   "rust|CWE-223": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-113": {
+    "train": 2,
+    "val": 2,
+    "test": 0
+   },
+   "javascript|CWE-598": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-829": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-669": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-352": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-307": {
+    "train": 2,
+    "val": 8,
+    "test": 14
+   },
+   "go|CWE-305": {
+    "train": 6,
+    "val": 3,
+    "test": 0
+   },
+   "rust|CWE-1188": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-460": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-271": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-26": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1392": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-87": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-829": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-909": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-351": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-420": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-327": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-369": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-250": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-319": {
+    "train": 4,
+    "val": 0,
+    "test": 4
+   },
+   "rust|CWE-636": {
+    "train": 12,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-331": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-156": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-522": {
+    "train": 3,
+    "val": 0,
+    "test": 5
+   },
+   "javascript|CWE-523": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-350": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-908": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-61": {
+    "train": 6,
+    "val": 0,
+    "test": 6
+   },
+   "c|CWE-123": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-521": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-84": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-90": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-303": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-253": {
+    "train": 1,
+    "val": 1,
+    "test": 0
+   },
+   "rust|CWE-406": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-552": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-277": {
+    "train": 16,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-158": {
+    "train": 1,
+    "val": 1,
+    "test": 1
+   },
+   "go|CWE-681": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-552": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-640": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-358": {
+    "train": 5,
+    "val": 0,
+    "test": 2
+   },
+   "rust|CWE-639": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-1336": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-208": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-754": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-643": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1022": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-359": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-88": {
+    "train": 13,
+    "val": 1,
+    "test": 4
+   },
+   "python|CWE-385": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-266": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-269": {
+    "train": 3,
+    "val": 0,
+    "test": 4
+   },
+   "go|CWE-703": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-256": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-807": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1286": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1287": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1285": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-502": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-93": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-280": {
+    "train": 10,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-620": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-843": {
+    "train": 6,
+    "val": 1,
+    "test": 0
+   },
+   "cpp|CWE-772": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-834": {
+    "train": 4,
+    "val": 6,
+    "test": 3
+   },
+   "c|CWE-675": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-694": {
+    "train": 3,
+    "val": 0,
+    "test": 7
+   },
+   "python|CWE-425": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-407": {
+    "train": 8,
+    "val": 2,
+    "test": 11
+   },
+   "python|CWE-340": {
+    "train": 9,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-749": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-279": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-150": {
+    "train": 10,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-362": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-286": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-323": {
+    "train": 1,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-289": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-524": {
+    "train": 4,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-212": {
+    "train": 3,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-321": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-703": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-401": {
+    "train": 2,
+    "val": 0,
+    "test": 10
+   },
+   "python|CWE-67": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-501": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-204": {
+    "train": 5,
+    "val": 2,
+    "test": 0
+   },
+   "javascript|CWE-441": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-427": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-252": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-497": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-1018": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-184": {
+    "train": 1,
+    "val": 6,
+    "test": 4
+   },
+   "python|CWE-24": {
+    "train": 5,
+    "val": 1,
+    "test": 0
+   },
+   "c|CWE-184": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-150": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-188": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-252": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1385": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-636": {
+    "train": 2,
+    "val": 7,
+    "test": 0
+   },
+   "c|CWE-409": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-113": {
+    "train": 7,
+    "val": 3,
+    "test": 2
+   },
+   "javascript|CWE-366": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "java|CWE-73": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1336": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-93": {
+    "train": 1,
+    "val": 0,
+    "test": 2
+   },
+   "javascript|CWE-177": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-598": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-25": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-83": {
+    "train": 6,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-267": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-289": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-90": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-1050": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-918": {
+    "train": 2,
+    "val": 6,
+    "test": 15
+   },
+   "go|CWE-404": {
+    "train": 1,
+    "val": 2,
+    "test": 0
+   },
+   "go|CWE-599": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-436": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-680": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-23": {
+    "train": 6,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-266": {
+    "train": 20,
+    "val": 1,
+    "test": 21
+   },
+   "rust|CWE-121": {
+    "train": 3,
+    "val": 2,
+    "test": 0
+   },
+   "rust|CWE-73": {
+    "train": 4,
+    "val": 0,
+    "test": 2
+   },
+   "javascript|CWE-90": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-942": {
+    "train": 2,
+    "val": 2,
+    "test": 0
+   },
+   "python|CWE-176": {
+    "train": 1,
+    "val": 0,
+    "test": 5
+   },
+   "javascript|CWE-321": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-78": {
+    "train": 1,
+    "val": 0,
+    "test": 26
+   },
+   "go|CWE-180": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "cpp|CWE-749": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-88": {
+    "train": 7,
+    "val": 0,
+    "test": 4
+   },
+   "cpp|CWE-189": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-732": {
+    "train": 20,
+    "val": 5,
+    "test": 0
+   },
+   "rust|CWE-354": {
+    "train": 3,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-665": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-1254": {
+    "train": 3,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-73": {
+    "train": 3,
+    "val": 3,
+    "test": 3
+   },
+   "go|CWE-693": {
+    "train": 1,
+    "val": 0,
+    "test": 20
+   },
+   "javascript|CWE-185": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-204": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-396": {
+    "train": 8,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-943": {
+    "train": 9,
+    "val": 0,
+    "test": 10
+   },
+   "cpp|CWE-195": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-327": {
+    "train": 7,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-120": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-943": {
+    "train": 3,
+    "val": 19,
+    "test": 0
+   },
+   "rust|CWE-250": {
+    "train": 0,
+    "val": 8,
+    "test": 0
+   },
+   "javascript|CWE-705": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "c|CWE-778": {
+    "train": 11,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-598": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-427": {
+    "train": 4,
+    "val": 0,
+    "test": 14
+   },
+   "rust|CWE-89": {
+    "train": 0,
+    "val": 10,
+    "test": 0
+   },
+   "go|CWE-75": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-384": {
+    "train": 0,
+    "val": 8,
+    "test": 0
+   },
+   "c|CWE-757": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "python|CWE-354": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-444": {
+    "train": 0,
+    "val": 4,
+    "test": 0
+   },
+   "javascript|CWE-362": {
+    "train": 3,
+    "val": 1,
+    "test": 6
+   },
+   "javascript|CWE-610": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-436": {
+    "train": 0,
+    "val": 7,
+    "test": 0
+   },
+   "go|CWE-116": {
+    "train": 0,
+    "val": 1,
+    "test": 6
+   },
+   "go|CWE-303": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "javascript|CWE-776": {
+    "train": 0,
+    "val": 1,
+    "test": 1
+   },
+   "go|CWE-478": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-343": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-409": {
+    "train": 0,
+    "val": 2,
+    "test": 1
+   },
+   "javascript|CWE-681": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-369": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-288": {
+    "train": 0,
+    "val": 5,
+    "test": 8
+   },
+   "go|CWE-256": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "cpp|CWE-413": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "javascript|CWE-706": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-833": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "c|CWE-266": {
+    "train": 0,
+    "val": 4,
+    "test": 3
+   },
+   "go|CWE-189": {
+    "train": 0,
+    "val": 5,
+    "test": 1
+   },
+   "c|CWE-196": {
+    "train": 0,
+    "val": 3,
+    "test": 12
+   },
+   "javascript|CWE-407": {
+    "train": 0,
+    "val": 2,
+    "test": 10
+   },
+   "cpp|CWE-863": {
+    "train": 0,
+    "val": 3,
+    "test": 6
+   },
+   "cpp|CWE-23": {
+    "train": 0,
+    "val": 4,
+    "test": 5
+   },
+   "go|CWE-843": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "c|CWE-271": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-252": {
+    "train": 0,
+    "val": 14,
+    "test": 1
+   },
+   "cpp|CWE-358": {
+    "train": 0,
+    "val": 5,
+    "test": 0
+   },
+   "go|CWE-311": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "rust|CWE-862": {
+    "train": 7,
+    "val": 0,
+    "test": 5
+   },
+   "javascript|CWE-440": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-636": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "rust|CWE-93": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "go|CWE-1289": {
+    "train": 0,
+    "val": 5,
+    "test": 0
+   },
+   "javascript|CWE-807": {
+    "train": 0,
+    "val": 4,
+    "test": 0
+   },
+   "javascript|CWE-696": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "go|CWE-407": {
+    "train": 0,
+    "val": 3,
+    "test": 1
+   },
+   "javascript|CWE-150": {
+    "train": 0,
+    "val": 2,
+    "test": 2
+   },
+   "go|CWE-836": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "go|CWE-1314": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "c|CWE-130": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "c|CWE-328": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "go|CWE-90": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "c|CWE-150": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "javascript|CWE-943": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "c|CWE-283": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "c|CWE-696": {
+    "train": 1,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-185": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-459": {
+    "train": 0,
+    "val": 4,
+    "test": 0
+   },
+   "javascript|CWE-636": {
+    "train": 0,
+    "val": 7,
+    "test": 0
+   },
+   "javascript|CWE-372": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "javascript|CWE-351": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-214": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "rust|CWE-126": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "cpp|CWE-74": {
+    "train": 5,
+    "val": 0,
+    "test": 0
+   },
+   "go|CWE-842": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-668": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "javascript|CWE-732": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-648": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-653": {
+    "train": 0,
+    "val": 6,
+    "test": 1
+   },
+   "javascript|CWE-61": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "javascript|CWE-183": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "python|CWE-777": {
+    "train": 0,
+    "val": 0,
+    "test": 7
+   },
+   "javascript|CWE-91": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "python|CWE-119": {
+    "train": 0,
+    "val": 7,
+    "test": 2
+   },
+   "go|CWE-178": {
+    "train": 0,
+    "val": 8,
+    "test": 4
+   },
+   "go|CWE-35": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "go|CWE-1392": {
+    "train": 0,
+    "val": 3,
+    "test": 0
+   },
+   "c|CWE-195": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-704": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-331": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "java|CWE-772": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-346": {
+    "train": 0,
+    "val": 5,
+    "test": 0
+   },
+   "javascript|CWE-908": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-346": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "rust|CWE-24": {
+    "train": 14,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-378": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1066": {
+    "train": 0,
+    "val": 4,
+    "test": 0
+   },
+   "c|CWE-91": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-471": {
+    "train": 0,
+    "val": 0,
+    "test": 6
+   },
+   "javascript|CWE-326": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "cpp|CWE-193": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "cpp|CWE-93": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-1286": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-829": {
+    "train": 0,
+    "val": 2,
+    "test": 0
+   },
+   "java|CWE-325": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-514": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-325": {
+    "train": 0,
+    "val": 0,
+    "test": 8
+   },
+   "rust|CWE-404": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-302": {
+    "train": 0,
+    "val": 0,
+    "test": 8
+   },
+   "python|CWE-565": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "python|CWE-665": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "javascript|CWE-602": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "python|CWE-641": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "javascript|CWE-379": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-184": {
+    "train": 0,
+    "val": 0,
+    "test": 9
+   },
+   "java|CWE-915": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "go|CWE-1285": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-180": {
+    "train": 0,
+    "val": 0,
+    "test": 12
+   },
+   "cpp|CWE-191": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-348": {
+    "train": 0,
+    "val": 0,
+    "test": 17
+   },
+   "rust|CWE-79": {
+    "train": 0,
+    "val": 0,
+    "test": 20
+   },
+   "rust|CWE-401": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "c|CWE-833": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-1392": {
+    "train": 0,
+    "val": 0,
+    "test": 6
+   },
+   "go|CWE-489": {
+    "train": 0,
+    "val": 0,
+    "test": 5
+   },
+   "java|CWE-323": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "cpp|CWE-341": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "java|CWE-636": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-617": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-321": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "javascript|CWE-404": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-704": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "javascript|CWE-348": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-281": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "go|CWE-829": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "cpp|CWE-279": {
+    "train": 0,
+    "val": 0,
+    "test": 5
+   },
+   "c|CWE-73": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "c|CWE-789": {
+    "train": 0,
+    "val": 0,
+    "test": 7
+   },
+   "java|CWE-470": {
+    "train": 0,
+    "val": 0,
+    "test": 5
+   },
+   "cpp|CWE-467": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-825": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-352": {
+    "train": 0,
+    "val": 0,
+    "test": 14
+   },
+   "go|CWE-647": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "python|CWE-470": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-307": {
+    "train": 0,
+    "val": 0,
+    "test": 8
+   },
+   "java|CWE-330": {
+    "train": 2,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-480": {
+    "train": 0,
+    "val": 0,
+    "test": 6
+   },
+   "rust|CWE-758": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "go|CWE-73": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "go|CWE-444": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "rust|CWE-295": {
+    "train": 0,
+    "val": 0,
+    "test": 9
+   },
+   "python|CWE-358": {
+    "train": 0,
+    "val": 6,
+    "test": 0
+   },
+   "rust|CWE-183": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-441": {
+    "train": 0,
+    "val": 1,
+    "test": 0
+   },
+   "go|CWE-244": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "python|CWE-350": {
+    "train": 0,
+    "val": 0,
+    "test": 10
+   },
+   "java|CWE-1325": {
+    "train": 0,
+    "val": 0,
+    "test": 4
+   },
+   "java|CWE-183": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-76": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "c|CWE-639": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-789": {
+    "train": 0,
+    "val": 0,
+    "test": 20
+   },
+   "java|CWE-203": {
+    "train": 0,
+    "val": 0,
+    "test": 5
+   },
+   "java|CWE-354": {
+    "train": 0,
+    "val": 0,
+    "test": 10
+   },
+   "java|CWE-674": {
+    "train": 0,
+    "val": 0,
+    "test": 9
+   },
+   "java|CWE-407": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-427": {
+    "train": 0,
+    "val": 0,
+    "test": 8
+   },
+   "rust|CWE-666": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-644": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "java|CWE-204": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "cpp|CWE-346": {
+    "train": 0,
+    "val": 11,
+    "test": 11
+   },
+   "rust|CWE-74": {
+    "train": 0,
+    "val": 0,
+    "test": 5
+   },
+   "javascript|CWE-117": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "go|CWE-201": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   },
+   "java|CWE-24": {
+    "train": 4,
+    "val": 0,
+    "test": 0
+   },
+   "python|CWE-1176": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "go|CWE-280": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "python|CWE-1288": {
+    "train": 0,
+    "val": 0,
+    "test": 8
+   },
+   "cpp|CWE-611": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "rust|CWE-704": {
+    "train": 0,
+    "val": 0,
+    "test": 3
+   },
+   "rust|CWE-116": {
+    "train": 0,
+    "val": 0,
+    "test": 14
+   },
+   "rust|CWE-494": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "c|CWE-822": {
+    "train": 0,
+    "val": 0,
+    "test": 1
+   },
+   "javascript|CWE-697": {
+    "train": 0,
+    "val": 0,
+    "test": 2
+   }
+  },
+  "cross_dedup": {
+   "n_val_init": 2174,
+   "n_test_init": 4351,
+   "n_val_after_train_dedup": 2174,
+   "n_test_after_train_dedup": 4351,
+   "n_test_removed_by_val_dedup": 0,
+   "n_val_after_intra": 2174,
+   "n_test_after_intra": 4351,
+   "n_train_after_intra": 15228,
+   "n_train_intra_removed": 0,
+   "n_val_intra_removed": 0,
+   "n_test_intra_removed": 0
+  }
+ },
+ "weak_signal_stats": {
+  "n_total": 21753,
+  "n_weak_signal": 8888,
+  "weak_ratio": 0.4086,
+  "n_weak_labeled": 1298,
+  "weak_label_coverage": 0.146,
+  "n_propagated": 384,
+  "propagated_ratio": 0.0177,
+  "by_cwe": {
+   "CWE-347": {
+    "total": 174,
+    "weak": 77,
+    "weak_ratio": 0.4425
+   },
+   "CWE-362": {
+    "total": 165,
+    "weak": 51,
+    "weak_ratio": 0.3091
+   },
+   "CWE-834": {
+    "total": 26,
+    "weak": 16,
+    "weak_ratio": 0.6154
+   },
+   "CWE-476": {
+    "total": 420,
+    "weak": 176,
+    "weak_ratio": 0.419
+   },
+   "CWE-252": {
+    "total": 34,
+    "weak": 8,
+    "weak_ratio": 0.2353
+   },
+   "CWE-20": {
+    "total": 738,
+    "weak": 331,
+    "weak_ratio": 0.4485
+   },
+   "CWE-129": {
+    "total": 31,
+    "weak": 9,
+    "weak_ratio": 0.2903
+   },
+   "CWE-125": {
+    "total": 608,
+    "weak": 252,
+    "weak_ratio": 0.4145
+   },
+   "CWE-189": {
+    "total": 38,
+    "weak": 9,
+    "weak_ratio": 0.2368
+   },
+   "CWE-611": {
+    "total": 107,
+    "weak": 32,
+    "weak_ratio": 0.2991
+   },
+   "CWE-319": {
+    "total": 15,
+    "weak": 7,
+    "weak_ratio": 0.4667
+   },
+   "CWE-787": {
+    "total": 359,
+    "weak": 124,
+    "weak_ratio": 0.3454
+   },
+   "CWE-400": {
+    "total": 693,
+    "weak": 308,
+    "weak_ratio": 0.4444
+   },
+   "CWE-835": {
+    "total": 117,
+    "weak": 52,
+    "weak_ratio": 0.4444
+   },
+   "CWE-415": {
+    "total": 108,
+    "weak": 41,
+    "weak_ratio": 0.3796
+   },
+   "CWE-908": {
+    "total": 33,
+    "weak": 9,
+    "weak_ratio": 0.2727
+   },
+   "CWE-401": {
+    "total": 83,
+    "weak": 35,
+    "weak_ratio": 0.4217
+   },
+   "CWE-190": {
+    "total": 265,
+    "weak": 102,
+    "weak_ratio": 0.3849
+   },
+   "CWE-416": {
+    "total": 494,
+    "weak": 199,
+    "weak_ratio": 0.4028
+   },
+   "CWE-79": {
+    "total": 1456,
+    "weak": 489,
+    "weak_ratio": 0.3359
+   },
+   "CWE-770": {
+    "total": 503,
+    "weak": 251,
+    "weak_ratio": 0.499
+   },
+   "CWE-22": {
+    "total": 1543,
+    "weak": 651,
+    "weak_ratio": 0.4219
+   },
+   "CWE-78": {
+    "total": 471,
+    "weak": 188,
+    "weak_ratio": 0.3992
+   },
+   "CWE-213": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-119": {
+    "total": 258,
+    "weak": 89,
+    "weak_ratio": 0.345
+   },
+   "CWE-369": {
+    "total": 66,
+    "weak": 41,
+    "weak_ratio": 0.6212
+   },
+   "CWE-59": {
+    "total": 160,
+    "weak": 65,
+    "weak_ratio": 0.4062
+   },
+   "CWE-457": {
+    "total": 4,
+    "weak": 3,
+    "weak_ratio": 0.75
+   },
+   "CWE-601": {
+    "total": 219,
+    "weak": 98,
+    "weak_ratio": 0.4475
+   },
+   "CWE-732": {
+    "total": 65,
+    "weak": 24,
+    "weak_ratio": 0.3692
+   },
+   "CWE-862": {
+    "total": 354,
+    "weak": 190,
+    "weak_ratio": 0.5367
+   },
+   "CWE-335": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-326": {
+    "total": 6,
+    "weak": 2,
+    "weak_ratio": 0.3333
+   },
+   "CWE-89": {
+    "total": 310,
+    "weak": 92,
+    "weak_ratio": 0.2968
+   },
+   "CWE-674": {
+    "total": 117,
+    "weak": 59,
+    "weak_ratio": 0.5043
+   },
+   "CWE-312": {
+    "total": 46,
+    "weak": 20,
+    "weak_ratio": 0.4348
+   },
+   "CWE-126": {
+    "total": 46,
+    "weak": 11,
+    "weak_ratio": 0.2391
+   },
+   "CWE-295": {
+    "total": 106,
+    "weak": 37,
+    "weak_ratio": 0.3491
+   },
+   "CWE-94": {
+    "total": 432,
+    "weak": 168,
+    "weak_ratio": 0.3889
+   },
+   "CWE-667": {
+    "total": 21,
+    "weak": 12,
+    "weak_ratio": 0.5714
+   },
+   "CWE-338": {
+    "total": 24,
+    "weak": 8,
+    "weak_ratio": 0.3333
+   },
+   "NVD-CWE-noinfo": {
+    "total": 244,
+    "weak": 99,
+    "weak_ratio": 0.4057
+   },
+   "CWE-287": {
+    "total": 356,
+    "weak": 150,
+    "weak_ratio": 0.4213
+   },
+   "CWE-172": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-74": {
+    "total": 259,
+    "weak": 102,
+    "weak_ratio": 0.3938
+   },
+   "CWE-203": {
+    "total": 81,
+    "weak": 29,
+    "weak_ratio": 0.358
+   },
+   "CWE-122": {
+    "total": 341,
+    "weak": 127,
+    "weak_ratio": 0.3724
+   },
+   "CWE-1049": {
+    "total": 1,
+    "weak": 1,
+    "weak_ratio": 1.0
+   },
+   "CWE-193": {
+    "total": 31,
+    "weak": 4,
+    "weak_ratio": 0.129
+   },
+   "CWE-120": {
+    "total": 226,
+    "weak": 74,
+    "weak_ratio": 0.3274
+   },
+   "CWE-665": {
+    "total": 21,
+    "weak": 6,
+    "weak_ratio": 0.2857
+   },
+   "CWE-121": {
+    "total": 136,
+    "weak": 40,
+    "weak_ratio": 0.2941
+   },
+   "CWE-909": {
+    "total": 4,
+    "weak": 4,
+    "weak_ratio": 1.0
+   },
+   "CWE-269": {
+    "total": 95,
+    "weak": 44,
+    "weak_ratio": 0.4632
+   },
+   "CWE-1333": {
+    "total": 111,
+    "weak": 40,
+    "weak_ratio": 0.3604
+   },
+   "CWE-327": {
+    "total": 59,
+    "weak": 27,
+    "weak_ratio": 0.4576
+   },
+   "CWE-354": {
+    "total": 38,
+    "weak": 15,
+    "weak_ratio": 0.3947
+   },
+   "CWE-772": {
+    "total": 24,
+    "weak": 10,
+    "weak_ratio": 0.4167
+   },
+   "CWE-840": {
+    "total": 18,
+    "weak": 11,
+    "weak_ratio": 0.6111
+   },
+   "CWE-131": {
+    "total": 35,
+    "weak": 9,
+    "weak_ratio": 0.2571
+   },
+   "CWE-345": {
+    "total": 123,
+    "weak": 48,
+    "weak_ratio": 0.3902
+   },
+   "CWE-672": {
+    "total": 8,
+    "weak": 1,
+    "weak_ratio": 0.125
+   },
+   "CWE-626": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-763": {
+    "total": 11,
+    "weak": 3,
+    "weak_ratio": 0.2727
+   },
+   "CWE-825": {
+    "total": 11,
+    "weak": 3,
+    "weak_ratio": 0.2727
+   },
+   "Unknown": {
+    "total": 51,
+    "weak": 21,
+    "weak_ratio": 0.4118
+   },
+   "CWE-706": {
+    "total": 4,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-436": {
+    "total": 25,
+    "weak": 7,
+    "weak_ratio": 0.28
+   },
+   "CWE-444": {
+    "total": 108,
+    "weak": 45,
+    "weak_ratio": 0.4167
+   },
+   "CWE-755": {
+    "total": 41,
+    "weak": 12,
+    "weak_ratio": 0.2927
+   },
+   "CWE-754": {
+    "total": 39,
+    "weak": 14,
+    "weak_ratio": 0.359
+   },
+   "CWE-306": {
+    "total": 223,
+    "weak": 122,
+    "weak_ratio": 0.5471
+   },
+   "CWE-99": {
+    "total": 10,
+    "weak": 6,
+    "weak_ratio": 0.6
+   },
+   "CWE-285": {
+    "total": 228,
+    "weak": 92,
+    "weak_ratio": 0.4035
+   },
+   "CWE-434": {
+    "total": 79,
+    "weak": 31,
+    "weak_ratio": 0.3924
+   },
+   "CWE-284": {
+    "total": 318,
+    "weak": 153,
+    "weak_ratio": 0.4811
+   },
+   "CWE-90": {
+    "total": 29,
+    "weak": 11,
+    "weak_ratio": 0.3793
+   },
+   "CWE-1321": {
+    "total": 209,
+    "weak": 94,
+    "weak_ratio": 0.4498
+   },
+   "CWE-281": {
+    "total": 27,
+    "weak": 10,
+    "weak_ratio": 0.3704
+   },
+   "CWE-80": {
+    "total": 22,
+    "weak": 5,
+    "weak_ratio": 0.2273
+   },
+   "CWE-212": {
+    "total": 18,
+    "weak": 9,
+    "weak_ratio": 0.5
+   },
+   "CWE-648": {
+    "total": 8,
+    "weak": 3,
+    "weak_ratio": 0.375
+   },
+   "CWE-294": {
+    "total": 25,
+    "weak": 15,
+    "weak_ratio": 0.6
+   },
+   "CWE-276": {
+    "total": 90,
+    "weak": 36,
+    "weak_ratio": 0.4
+   },
+   "CWE-522": {
+    "total": 50,
+    "weak": 17,
+    "weak_ratio": 0.34
+   },
+   "CWE-789": {
+    "total": 70,
+    "weak": 31,
+    "weak_ratio": 0.4429
+   },
+   "CWE-684": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-707": {
+    "total": 14,
+    "weak": 4,
+    "weak_ratio": 0.2857
+   },
+   "CWE-93": {
+    "total": 33,
+    "weak": 17,
+    "weak_ratio": 0.5152
+   },
+   "CWE-502": {
+    "total": 281,
+    "weak": 109,
+    "weak_ratio": 0.3879
+   },
+   "CWE-532": {
+    "total": 105,
+    "weak": 20,
+    "weak_ratio": 0.1905
+   },
+   "CWE-681": {
+    "total": 20,
+    "weak": 10,
+    "weak_ratio": 0.5
+   },
+   "CWE-352": {
+    "total": 222,
+    "weak": 127,
+    "weak_ratio": 0.5721
+   },
+   "CWE-863": {
+    "total": 381,
+    "weak": 153,
+    "weak_ratio": 0.4016
+   },
+   "CWE-823": {
+    "total": 8,
+    "weak": 2,
+    "weak_ratio": 0.25
+   },
+   "CWE-191": {
+    "total": 45,
+    "weak": 19,
+    "weak_ratio": 0.4222
+   },
+   "CWE-1236": {
+    "total": 29,
+    "weak": 14,
+    "weak_ratio": 0.4828
+   },
+   "CWE-330": {
+    "total": 55,
+    "weak": 13,
+    "weak_ratio": 0.2364
+   },
+   "CWE-918": {
+    "total": 771,
+    "weak": 338,
+    "weak_ratio": 0.4384
+   },
+   "CWE-1021": {
+    "total": 23,
+    "weak": 16,
+    "weak_ratio": 0.6957
+   },
+   "CWE-843": {
+    "total": 39,
+    "weak": 15,
+    "weak_ratio": 0.3846
+   },
+   "CWE-428": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-590": {
+    "total": 4,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-248": {
+    "total": 64,
+    "weak": 29,
+    "weak_ratio": 0.4531
+   },
+   "CWE-197": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-670": {
+    "total": 63,
+    "weak": 23,
+    "weak_ratio": 0.3651
+   },
+   "CWE-200": {
+    "total": 571,
+    "weak": 248,
+    "weak_ratio": 0.4343
+   },
+   "CWE-91": {
+    "total": 18,
+    "weak": 10,
+    "weak_ratio": 0.5556
+   },
+   "CWE-176": {
+    "total": 9,
+    "weak": 5,
+    "weak_ratio": 0.5556
+   },
+   "CWE-117": {
+    "total": 15,
+    "weak": 2,
+    "weak_ratio": 0.1333
+   },
+   "CWE-617": {
+    "total": 102,
+    "weak": 38,
+    "weak_ratio": 0.3725
+   },
+   "CWE-682": {
+    "total": 17,
+    "weak": 9,
+    "weak_ratio": 0.5294
+   },
+   "CWE-88": {
+    "total": 66,
+    "weak": 25,
+    "weak_ratio": 0.3788
+   },
+   "CWE-538": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-325": {
+    "total": 20,
+    "weak": 14,
+    "weak_ratio": 0.7
+   },
+   "CWE-668": {
+    "total": 55,
+    "weak": 20,
+    "weak_ratio": 0.3636
+   },
+   "CWE-346": {
+    "total": 74,
+    "weak": 31,
+    "weak_ratio": 0.4189
+   },
+   "CWE-77": {
+    "total": 252,
+    "weak": 87,
+    "weak_ratio": 0.3452
+   },
+   "CWE-290": {
+    "total": 105,
+    "weak": 51,
+    "weak_ratio": 0.4857
+   },
+   "CWE-759": {
+    "total": 9,
+    "weak": 2,
+    "weak_ratio": 0.2222
+   },
+   "CWE-426": {
+    "total": 25,
+    "weak": 11,
+    "weak_ratio": 0.44
+   },
+   "CWE-913": {
+    "total": 15,
+    "weak": 6,
+    "weak_ratio": 0.4
+   },
+   "CWE-613": {
+    "total": 135,
+    "weak": 69,
+    "weak_ratio": 0.5111
+   },
+   "CWE-378": {
+    "total": 12,
+    "weak": 2,
+    "weak_ratio": 0.1667
+   },
+   "CWE-915": {
+    "total": 33,
+    "weak": 23,
+    "weak_ratio": 0.697
+   },
+   "CWE-115": {
+    "total": 9,
+    "weak": 5,
+    "weak_ratio": 0.5556
+   },
+   "CWE-527": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-116": {
+    "total": 79,
+    "weak": 34,
+    "weak_ratio": 0.4304
+   },
+   "CWE-924": {
+    "total": 3,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-134": {
+    "total": 11,
+    "weak": 1,
+    "weak_ratio": 0.0909
+   },
+   "CWE-788": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-209": {
+    "total": 53,
+    "weak": 19,
+    "weak_ratio": 0.3585
+   },
+   "CWE-323": {
+    "total": 17,
+    "weak": 4,
+    "weak_ratio": 0.2353
+   },
+   "CWE-427": {
+    "total": 57,
+    "weak": 19,
+    "weak_ratio": 0.3333
+   },
+   "CWE-441": {
+    "total": 16,
+    "weak": 8,
+    "weak_ratio": 0.5
+   },
+   "CWE-824": {
+    "total": 30,
+    "weak": 16,
+    "weak_ratio": 0.5333
+   },
+   "CWE-23": {
+    "total": 90,
+    "weak": 32,
+    "weak_ratio": 0.3556
+   },
+   "CWE-697": {
+    "total": 17,
+    "weak": 3,
+    "weak_ratio": 0.1765
+   },
+   "CWE-639": {
+    "total": 210,
+    "weak": 86,
+    "weak_ratio": 0.4095
+   },
+   "CWE-552": {
+    "total": 50,
+    "weak": 26,
+    "weak_ratio": 0.52
+   },
+   "CWE-1284": {
+    "total": 23,
+    "weak": 11,
+    "weak_ratio": 0.4783
+   },
+   "CWE-829": {
+    "total": 34,
+    "weak": 10,
+    "weak_ratio": 0.2941
+   },
+   "CWE-384": {
+    "total": 67,
+    "weak": 38,
+    "weak_ratio": 0.5672
+   },
+   "CWE-798": {
+    "total": 46,
+    "weak": 18,
+    "weak_ratio": 0.3913
+   },
+   "CWE-377": {
+    "total": 15,
+    "weak": 5,
+    "weak_ratio": 0.3333
+   },
+   "CWE-250": {
+    "total": 17,
+    "weak": 4,
+    "weak_ratio": 0.2353
+   },
+   "CWE-363": {
+    "total": 6,
+    "weak": 4,
+    "weak_ratio": 0.6667
+   },
+   "CWE-786": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-379": {
+    "total": 4,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-214": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-805": {
+    "total": 7,
+    "weak": 3,
+    "weak_ratio": 0.4286
+   },
+   "CWE-911": {
+    "total": 10,
+    "weak": 7,
+    "weak_ratio": 0.7
+   },
+   "CWE-321": {
+    "total": 18,
+    "weak": 11,
+    "weak_ratio": 0.6111
+   },
+   "CWE-367": {
+    "total": 90,
+    "weak": 39,
+    "weak_ratio": 0.4333
+   },
+   "CWE-324": {
+    "total": 4,
+    "weak": 3,
+    "weak_ratio": 0.75
+   },
+   "CWE-922": {
+    "total": 5,
+    "weak": 3,
+    "weak_ratio": 0.6
+   },
+   "CWE-404": {
+    "total": 121,
+    "weak": 40,
+    "weak_ratio": 0.3306
+   },
+   "CWE-192": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-130": {
+    "total": 7,
+    "weak": 5,
+    "weak_ratio": 0.7143
+   },
+   "CWE-776": {
+    "total": 31,
+    "weak": 12,
+    "weak_ratio": 0.3871
+   },
+   "CWE-241": {
+    "total": 11,
+    "weak": 5,
+    "weak_ratio": 0.4545
+   },
+   "CWE-288": {
+    "total": 37,
+    "weak": 16,
+    "weak_ratio": 0.4324
+   },
+   "CWE-283": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-359": {
+    "total": 31,
+    "weak": 10,
+    "weak_ratio": 0.3226
+   },
+   "CWE-821": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-693": {
+    "total": 54,
+    "weak": 23,
+    "weak_ratio": 0.4259
+   },
+   "CWE-610": {
+    "total": 20,
+    "weak": 9,
+    "weak_ratio": 0.45
+   },
+   "CWE-521": {
+    "total": 23,
+    "weak": 16,
+    "weak_ratio": 0.6957
+   },
+   "CWE-307": {
+    "total": 84,
+    "weak": 44,
+    "weak_ratio": 0.5238
+   },
+   "CWE-208": {
+    "total": 78,
+    "weak": 27,
+    "weak_ratio": 0.3462
+   },
+   "CWE-680": {
+    "total": 8,
+    "weak": 2,
+    "weak_ratio": 0.25
+   },
+   "CWE-620": {
+    "total": 16,
+    "weak": 10,
+    "weak_ratio": 0.625
+   },
+   "CWE-75": {
+    "total": 13,
+    "weak": 3,
+    "weak_ratio": 0.2308
+   },
+   "CWE-614": {
+    "total": 23,
+    "weak": 6,
+    "weak_ratio": 0.2609
+   },
+   "CWE-756": {
+    "total": 3,
+    "weak": 3,
+    "weak_ratio": 1.0
+   },
+   "CWE-256": {
+    "total": 5,
+    "weak": 1,
+    "weak_ratio": 0.2
+   },
+   "CWE-524": {
+    "total": 21,
+    "weak": 9,
+    "weak_ratio": 0.4286
+   },
+   "CWE-704": {
+    "total": 9,
+    "weak": 5,
+    "weak_ratio": 0.5556
+   },
+   "CWE-1077": {
+    "total": 3,
+    "weak": 3,
+    "weak_ratio": 1.0
+   },
+   "CWE-612": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-226": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-118": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-669": {
+    "total": 13,
+    "weak": 9,
+    "weak_ratio": 0.6923
+   },
+   "CWE-113": {
+    "total": 26,
+    "weak": 13,
+    "weak_ratio": 0.5
+   },
+   "CWE-167": {
+    "total": 4,
+    "weak": 2,
+    "weak_ratio": 0.5
+   },
+   "CWE-305": {
+    "total": 43,
+    "weak": 17,
+    "weak_ratio": 0.3953
+   },
+   "CWE-170": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-86": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-83": {
+    "total": 9,
+    "weak": 2,
+    "weak_ratio": 0.2222
+   },
+   "CWE-1125": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-95": {
+    "total": 54,
+    "weak": 15,
+    "weak_ratio": 0.2778
+   },
+   "CWE-202": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-1335": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-173": {
+    "total": 6,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-204": {
+    "total": 17,
+    "weak": 6,
+    "weak_ratio": 0.3529
+   },
+   "CWE-29": {
+    "total": 24,
+    "weak": 8,
+    "weak_ratio": 0.3333
+   },
+   "CWE-36": {
+    "total": 30,
+    "weak": 12,
+    "weak_ratio": 0.4
+   },
+   "CWE-1303": {
+    "total": 3,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-407": {
+    "total": 43,
+    "weak": 22,
+    "weak_ratio": 0.5116
+   },
+   "CWE-409": {
+    "total": 91,
+    "weak": 37,
+    "weak_ratio": 0.4066
+   },
+   "CWE-1385": {
+    "total": 6,
+    "weak": 2,
+    "weak_ratio": 0.3333
+   },
+   "CWE-184": {
+    "total": 37,
+    "weak": 18,
+    "weak_ratio": 0.4865
+   },
+   "CWE-539": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-15": {
+    "total": 15,
+    "weak": 6,
+    "weak_ratio": 0.4
+   },
+   "CWE-683": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-50": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-253": {
+    "total": 14,
+    "weak": 2,
+    "weak_ratio": 0.1429
+   },
+   "CWE-526": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-81": {
+    "total": 6,
+    "weak": 2,
+    "weak_ratio": 0.3333
+   },
+   "CWE-1283": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-311": {
+    "total": 5,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-201": {
+    "total": 58,
+    "weak": 24,
+    "weak_ratio": 0.4138
+   },
+   "CWE-410": {
+    "total": 7,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-278": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-366": {
+    "total": 5,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-833": {
+    "total": 9,
+    "weak": 4,
+    "weak_ratio": 0.4444
+   },
+   "CWE-640": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-1336": {
+    "total": 47,
+    "weak": 13,
+    "weak_ratio": 0.2766
+   },
+   "CWE-328": {
+    "total": 37,
+    "weak": 7,
+    "weak_ratio": 0.1892
+   },
+   "CWE-182": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-229": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-1220": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-703": {
+    "total": 18,
+    "weak": 3,
+    "weak_ratio": 0.1667
+   },
+   "CWE-1188": {
+    "total": 14,
+    "weak": 9,
+    "weak_ratio": 0.6429
+   },
+   "CWE-405": {
+    "total": 28,
+    "weak": 11,
+    "weak_ratio": 0.3929
+   },
+   "CWE-96": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-828": {
+    "total": 4,
+    "weak": 3,
+    "weak_ratio": 0.75
+   },
+   "CWE-403": {
+    "total": 11,
+    "weak": 7,
+    "weak_ratio": 0.6364
+   },
+   "CWE-315": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-300": {
+    "total": 4,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-749": {
+    "total": 12,
+    "weak": 5,
+    "weak_ratio": 0.4167
+   },
+   "CWE-127": {
+    "total": 1,
+    "weak": 1,
+    "weak_ratio": 1.0
+   },
+   "CWE-1287": {
+    "total": 20,
+    "weak": 4,
+    "weak_ratio": 0.2
+   },
+   "CWE-73": {
+    "total": 65,
+    "weak": 30,
+    "weak_ratio": 0.4615
+   },
+   "CWE-942": {
+    "total": 10,
+    "weak": 6,
+    "weak_ratio": 0.6
+   },
+   "CWE-1325": {
+    "total": 18,
+    "weak": 10,
+    "weak_ratio": 0.5556
+   },
+   "CWE-662": {
+    "total": 3,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-114": {
+    "total": 3,
+    "weak": 3,
+    "weak_ratio": 1.0
+   },
+   "CWE-178": {
+    "total": 18,
+    "weak": 6,
+    "weak_ratio": 0.3333
+   },
+   "CWE-280": {
+    "total": 20,
+    "weak": 9,
+    "weak_ratio": 0.45
+   },
+   "CWE-76": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-606": {
+    "total": 4,
+    "weak": 2,
+    "weak_ratio": 0.5
+   },
+   "CWE-303": {
+    "total": 22,
+    "weak": 8,
+    "weak_ratio": 0.3636
+   },
+   "CWE-349": {
+    "total": 5,
+    "weak": 3,
+    "weak_ratio": 0.6
+   },
+   "CWE-830": {
+    "total": 1,
+    "weak": 1,
+    "weak_ratio": 1.0
+   },
+   "CWE-1327": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-331": {
+    "total": 10,
+    "weak": 7,
+    "weak_ratio": 0.7
+   },
+   "CWE-497": {
+    "total": 11,
+    "weak": 1,
+    "weak_ratio": 0.0909
+   },
+   "CWE-274": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-154": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-187": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-267": {
+    "total": 13,
+    "weak": 5,
+    "weak_ratio": 0.3846
+   },
+   "CWE-61": {
+    "total": 60,
+    "weak": 26,
+    "weak_ratio": 0.4333
+   },
+   "CWE-1057": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-653": {
+    "total": 16,
+    "weak": 9,
+    "weak_ratio": 0.5625
+   },
+   "CWE-826": {
+    "total": 9,
+    "weak": 6,
+    "weak_ratio": 0.6667
+   },
+   "CWE-402": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-147": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-266": {
+    "total": 109,
+    "weak": 54,
+    "weak_ratio": 0.4954
+   },
+   "CWE-185": {
+    "total": 17,
+    "weak": 5,
+    "weak_ratio": 0.2941
+   },
+   "CWE-299": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-437": {
+    "total": 2,
+    "weak": 2,
+    "weak_ratio": 1.0
+   },
+   "CWE-357": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-97": {
+    "total": 15,
+    "weak": 6,
+    "weak_ratio": 0.4
+   },
+   "CWE-459": {
+    "total": 11,
+    "weak": 4,
+    "weak_ratio": 0.3636
+   },
+   "CWE-340": {
+    "total": 15,
+    "weak": 6,
+    "weak_ratio": 0.4
+   },
+   "CWE-385": {
+    "total": 5,
+    "weak": 1,
+    "weak_ratio": 0.2
+   },
+   "CWE-392": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-155": {
+    "total": 4,
+    "weak": 4,
+    "weak_ratio": 1.0
+   },
+   "CWE-1240": {
+    "total": 7,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-820": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-460": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-1100": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-277": {
+    "total": 18,
+    "weak": 10,
+    "weak_ratio": 0.5556
+   },
+   "CWE-472": {
+    "total": 10,
+    "weak": 4,
+    "weak_ratio": 0.4
+   },
+   "CWE-1025": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-440": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-1391": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-268": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-573": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-179": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-494": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-1023": {
+    "total": 3,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-124": {
+    "total": 9,
+    "weak": 5,
+    "weak_ratio": 0.5556
+   },
+   "CWE-453": {
+    "total": 7,
+    "weak": 3,
+    "weak_ratio": 0.4286
+   },
+   "CWE-296": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-501": {
+    "total": 6,
+    "weak": 3,
+    "weak_ratio": 0.5
+   },
+   "CWE-1050": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-1112": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-358": {
+    "total": 20,
+    "weak": 11,
+    "weak_ratio": 0.55
+   },
+   "CWE-140": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-223": {
+    "total": 1,
+    "weak": 1,
+    "weak_ratio": 1.0
+   },
+   "CWE-598": {
+    "total": 6,
+    "weak": 2,
+    "weak_ratio": 0.3333
+   },
+   "CWE-271": {
+    "total": 6,
+    "weak": 2,
+    "weak_ratio": 0.3333
+   },
+   "CWE-26": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-1392": {
+    "total": 13,
+    "weak": 4,
+    "weak_ratio": 0.3077
+   },
+   "CWE-87": {
+    "total": 6,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-351": {
+    "total": 8,
+    "weak": 3,
+    "weak_ratio": 0.375
+   },
+   "CWE-420": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-636": {
+    "total": 33,
+    "weak": 15,
+    "weak_ratio": 0.4545
+   },
+   "CWE-156": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-523": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-350": {
+    "total": 18,
+    "weak": 7,
+    "weak_ratio": 0.3889
+   },
+   "CWE-123": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-84": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-406": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-158": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-643": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-1022": {
+    "total": 5,
+    "weak": 1,
+    "weak_ratio": 0.2
+   },
+   "CWE-807": {
+    "total": 13,
+    "weak": 5,
+    "weak_ratio": 0.3846
+   },
+   "CWE-1286": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-1285": {
+    "total": 7,
+    "weak": 1,
+    "weak_ratio": 0.1429
+   },
+   "CWE-675": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-694": {
+    "total": 10,
+    "weak": 2,
+    "weak_ratio": 0.2
+   },
+   "CWE-425": {
+    "total": 1,
+    "weak": 1,
+    "weak_ratio": 1.0
+   },
+   "CWE-279": {
+    "total": 9,
+    "weak": 6,
+    "weak_ratio": 0.6667
+   },
+   "CWE-150": {
+    "total": 19,
+    "weak": 12,
+    "weak_ratio": 0.6316
+   },
+   "CWE-286": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-289": {
+    "total": 4,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-24": {
+    "total": 24,
+    "weak": 7,
+    "weak_ratio": 0.2917
+   },
+   "CWE-67": {
+    "total": 2,
+    "weak": 2,
+    "weak_ratio": 1.0
+   },
+   "CWE-1018": {
+    "total": 2,
+    "weak": 2,
+    "weak_ratio": 1.0
+   },
+   "CWE-778": {
+    "total": 11,
+    "weak": 5,
+    "weak_ratio": 0.4545
+   },
+   "CWE-188": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-177": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-25": {
+    "total": 4,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-396": {
+    "total": 8,
+    "weak": 6,
+    "weak_ratio": 0.75
+   },
+   "CWE-599": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-943": {
+    "total": 43,
+    "weak": 29,
+    "weak_ratio": 0.6744
+   },
+   "CWE-705": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-180": {
+    "total": 17,
+    "weak": 12,
+    "weak_ratio": 0.7059
+   },
+   "CWE-1254": {
+    "total": 3,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-195": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-696": {
+    "total": 4,
+    "weak": 3,
+    "weak_ratio": 0.75
+   },
+   "CWE-478": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-1066": {
+    "total": 4,
+    "weak": 2,
+    "weak_ratio": 0.5
+   },
+   "CWE-413": {
+    "total": 3,
+    "weak": 2,
+    "weak_ratio": 0.6667
+   },
+   "CWE-757": {
+    "total": 3,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-343": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-341": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-196": {
+    "total": 15,
+    "weak": 4,
+    "weak_ratio": 0.2667
+   },
+   "CWE-372": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-1289": {
+    "total": 5,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-836": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-1314": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-183": {
+    "total": 4,
+    "weak": 1,
+    "weak_ratio": 0.25
+   },
+   "CWE-842": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-35": {
+    "total": 2,
+    "weak": 2,
+    "weak_ratio": 1.0
+   },
+   "CWE-777": {
+    "total": 7,
+    "weak": 2,
+    "weak_ratio": 0.2857
+   },
+   "CWE-471": {
+    "total": 6,
+    "weak": 4,
+    "weak_ratio": 0.6667
+   },
+   "CWE-480": {
+    "total": 6,
+    "weak": 3,
+    "weak_ratio": 0.5
+   },
+   "CWE-644": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-302": {
+    "total": 8,
+    "weak": 4,
+    "weak_ratio": 0.5
+   },
+   "CWE-467": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-470": {
+    "total": 7,
+    "weak": 3,
+    "weak_ratio": 0.4286
+   },
+   "CWE-758": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-244": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-348": {
+    "total": 18,
+    "weak": 10,
+    "weak_ratio": 0.5556
+   },
+   "CWE-514": {
+    "total": 2,
+    "weak": 0,
+    "weak_ratio": 0.0
+   },
+   "CWE-602": {
+    "total": 2,
+    "weak": 1,
+    "weak_ratio": 0.5
+   },
+   "CWE-641": {
+    "total": 3,
+    "weak": 1,
+    "weak_ratio": 0.3333
+   },
+   "CWE-565": {
+    "total": 4,
+    "weak": 2,
+    "weak_ratio": 0.5
+   },
+   "CWE-822": {
+    "total": 1,
+    "weak": 1,
+    "weak_ratio": 1.0
+   },
+   "CWE-647": {
+    "total": 2,
+    "weak": 2,
+    "weak_ratio": 1.0
+   },
+   "CWE-489": {
+    "total": 5,
+    "weak": 2,
+    "weak_ratio": 0.4
+   },
+   "CWE-1288": {
+    "total": 8,
+    "weak": 3,
+    "weak_ratio": 0.375
+   },
+   "CWE-666": {
+    "total": 3,
+    "weak": 3,
+    "weak_ratio": 1.0
+   },
+   "CWE-1176": {
+    "total": 1,
+    "weak": 0,
+    "weak_ratio": 0.0
+   }
+  },
+  "by_lang": {
+   "javascript": {
+    "total": 4100,
+    "weak": 1568,
+    "weak_ratio": 0.3824
+   },
+   "c": {
+    "total": 4447,
+    "weak": 1715,
+    "weak_ratio": 0.3857
+   },
+   "java": {
+    "total": 1962,
+    "weak": 805,
+    "weak_ratio": 0.4103
+   },
+   "cpp": {
+    "total": 1486,
+    "weak": 655,
+    "weak_ratio": 0.4408
+   },
+   "go": {
+    "total": 3091,
+    "weak": 1189,
+    "weak_ratio": 0.3847
+   },
+   "python": {
+    "total": 5616,
+    "weak": 2526,
+    "weak_ratio": 0.4498
+   },
+   "rust": {
+    "total": 1051,
+    "weak": 430,
+    "weak_ratio": 0.4091
+   }
+  },
+  "per_split": {
+   "train": {
+    "total": 15228,
+    "weak": 6110,
+    "weak_labeled": 885,
+    "propagated": 271
+   },
+   "val": {
+    "total": 2174,
+    "weak": 874,
+    "weak_labeled": 134,
+    "propagated": 35
+   },
+   "test": {
+    "total": 4351,
+    "weak": 1904,
+    "weak_labeled": 279,
+    "propagated": 78
+   }
+  }
+ },
+ "data_quality": {
+  "n_samples": 21753,
+  "label_provenance": {
+   "strong": 12865,
+   "anchor": 914,
+   "propagated": 384,
+   "none": 7590
+  },
+  "line_label_coverage": 0.6511,
+  "llm": {
+   "enabled": true,
+   "n_judged": 15137,
+   "n_rejected": 2028,
+   "n_rejected_label": 1989,
+   "n_rejected_undecidable": 21,
+   "n_rejected_lowconf": 18,
+   "n_errors": 5466,
+   "n_unfiltered": 6616,
+   "s1_s3_agreement_rate": 0.7128,
+   "rca_line_localization_rate": 0.7851,
+   "rca_weak_jaccard_mean": 0.2481
+  },
+  "audit": {
+   "n_auditable": 21753,
+   "auditability_rate": 1.0
+  }
+ }
+}

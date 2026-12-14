@@ -1,0 +1,844 @@
+  %!TEX program = xelatex
+  % !BIB program = bibtex
+  % ============================================================================
+  % VulDS 中文版（原文的逐段对译，模板与原文一致）
+  % 编译方式：xelatex（因需中文排版）+ bibtex
+  % 需与原稿共用 figures/ 目录下的图片与 main.bbl
+  % ============================================================================
+  \documentclass[sigconf,review,anonymous]{acmart}
+  
+  \setcopyright{none}
+  \settopmatter{printacmref=false}
+  \renewcommand\footnotetextcopyrightpermission[1]{}
+  
+  \acmConference[FSE '27]{Proceedings of the 35th ACM International Conference on the Foundations of Software Engineering}{July 2027}{TBD}
+  
+  \usepackage{graphicx}
+  \usepackage{booktabs}
+  \usepackage{array}
+  \usepackage{multirow}
+  \usepackage{url}
+  \usepackage{float}
+  \usepackage{flafter}
+  \usepackage{adjustbox}
+  \usepackage{tabularx}
+  \usepackage{pifont}
+  \usepackage{amsmath}
+  
+  % 中文支持（必须使用 XeLaTeX 编译）
+  \usepackage{xeCJK}
+  \setCJKmainfont[AutoFakeSlant=0.2]{FandolSong}
+  \setCJKsansfont{FandolHei}
+  \setCJKmonofont{FandolFang}
+  \renewcommand{\tablename}{表}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\refname}{参考文献}
+  \renewcommand{\appendixname}{附录}
+  \renewcommand{\abstractname}{摘要}
+  
+  \newcommand{\fitwidth}[1]{\adjustbox{max width=\linewidth}{#1}}
+  \newcommand{\cmark}{\textcolor{green!55!black}{\ding{51}}}
+  \newcommand{\xmark}{\textcolor{red!75!black}{\ding{55}}}
+  
+  \renewcommand{\topfraction}{0.95}
+  \renewcommand{\bottomfraction}{0.95}
+  \renewcommand{\textfraction}{0.05}
+  \renewcommand{\floatpagefraction}{0.9}
+  \setcounter{topnumber}{3}
+  \setcounter{bottomnumber}{3}
+  \setcounter{totalnumber}{6}
+  
+  \setlength{\emergencystretch}{3em}
+  \raggedbottom
+  \renewcommand{\arraystretch}{1.08}
+  \setlength{\tabcolsep}{4.5pt}
+  \setcounter{secnumdepth}{2}
+  \graphicspath{{figures/}}
+  
+  \title{VulDS：一个带有可审计评估边界、证据可追溯的漏洞数据集}
+  \author{匿名作者}
+  \affiliation{\institution{论文评审中}}
+  
+  \begin{document}
+  
+  \begin{abstract}
+  函数级漏洞检测依赖于能够支持人工检查的有标注代码，以及一个使训练代码与测试代码保持分离的评估边界。许多现有数据集把安全修复所修改的每一个函数都标注为有漏洞，却几乎不发布支持该判定的证据。相似的函数还可能同时出现在训练划分与评估划分之中，从而抬高检测分数。我们提出 VulDS，一个七种语言的漏洞数据集，它为每一个被标注的正例记录证据，并在更晚的提交和未见过的数据集上评估检测器。每个候选样本都与其源提交、补丁、受影响的代码行以及标注理由相链接。候选样本依据支持它们的证据被分层为强（\texttt{strong}）、锚定（\texttt{anchor}）、传播（\texttt{propagated}）和未决（\texttt{unresolved}）四个层级。VulDS 进一步沿调用者与被调用者关系回溯相关候选样本，并记录传播方向、跳数与路径。标签会对照一个 Joern 静态参考以及一次独立的盲测语言模型审查进行校验。数据在数据集内部与数据集之间均被去重，并按修复提交时间划分，因此测试集只包含晚于训练数据的提交。我们在八个数据集、320 个模型-目标组合上用五个预训练代码模型评估 VulDS。VulDS 在其自身测试集上取得 0.627 的平均 AUC，在其他数据集上取得 0.587。由此产生的基准支持证据感知的训练、标签审查以及贴近真实的跨数据集评估。
+  \end{abstract}
+  
+  \keywords{漏洞检测，标签证据，数据集构建，去重，时间划分，跨数据集评估}
+  
+  \begin{CCSXML}
+  <ccs2012>
+     <concept>
+         <concept_id>10002978.10003029.10011703</concept_id>
+         <concept_desc>Security and privacy~Software security engineering</concept_desc>
+         <concept_significance>500</concept_significance>
+     </concept>
+     <concept>
+         <concept_id>10011007.10011074.10011099.10011102</concept_id>
+         <concept_desc>Software and its engineering~Software testing and debugging</concept_desc>
+         <concept_significance>300</concept_significance>
+     </concept>
+     <concept>
+         <concept_id>10010147.10010257</concept_id>
+         <concept_desc>Computing methodologies~Machine learning</concept_desc>
+         <concept_significance>300</concept_significance>
+     </concept>
+  </ccs2012>
+  \end{CCSXML}
+  
+  \ccsdesc[500]{Security and privacy~Software security engineering}
+  \ccsdesc[300]{Software and its engineering~Software testing and debugging}
+  \ccsdesc[300]{Computing methodologies~Machine learning}
+  
+  \maketitle
+  
+  \section{引言}\label{sec:intro}
+  
+  软件漏洞检测在安全软件开发中起着关键作用，对 C、C++、Java 和 Python 等被广泛使用的语言尤其如此。在源代码中检测漏洞需要理解单条语句以及语句之间的依赖关系。例如，当一个源自输入的索引沿着一条缺少充分边界检查的路径传播到某次数组访问时，就可能发生越界读或越界写。基于学习的检测器通过把代码模式与有漏洞或无漏洞的标签相关联来完成这一任务，而近期的系统建立在 CodeBERT~\cite{codebert} 与 GraphCodeBERT~\cite{graphcodebert} 等预训练代码模型之上。这些模型的行为取决于用于训练的有标注代码以及用于评估的数据，因为标签决定了模型能够学到哪些证据，而评估数据决定了所报告的分数是否反映了在新代码上的检测能力。
+  
+  现有的漏洞数据集大致可以归为两类。第一类从版本历史中挖掘安全修复。Big-Vul~\cite{bigvul} 从与 CVE 关联的提交中提取 C/C++ 函数对，Devign~\cite{devign} 增加了人工标注与程序结构图，CVEfixes~\cite{cvefixes}、VulData~\cite{vuldata}、D2A~\cite{d2a} 和 CrossVul~\cite{crossvul} 则以症状证据、差异证据或跨语言证据来收集修复提交。第二类改进规模与标签质量。PrimeVul~\cite{primevul} 引入了一个更严格的基准，而 MegaVul~\cite{megavul}、VulBench~\cite{vulbench}、ICVul~\cite{icvul} 和 TitanVul~\cite{titanvul} 扩大了语言覆盖范围与时间跨度。建立在这些数据集之上的检测方法涵盖序列模型~\cite{vuldeepecker,sysevr}、图检测器~\cite{ivdetect,deepwukong} 以及预训练代码模型~\cite{vulberta,linevul}。尽管取得了这些进展，仍存在两个困难。公开发布的数据往往只记录一个二值标签，因此用户无法检查补丁、受影响的代码行或判定背后的分析过程。相似的函数还可能出现在划分的两侧，这种重叠会抬高报告的分数并改变跨数据集的结论。
+  
+  解决这些困难涉及两个密切相关的挑战。\textbf{\emph{第一}}，每一个被标注的正例都必须能够追溯到可检查的证据。一个安全修复可能修改了调用者，而缺陷位于被调用者之中；它也可能只是为了支持这次修复而改动某个函数。因此，把每个被修改的函数都视为有漏洞会引入不精确性。补丁能指出被改动的代码行，但受影响的函数、其调用上下文以及根本原因可能超出这些行。人工审查可以解决这些情形，但在多语言语料的规模上代价昂贵。语言模型可以检查代码与补丁，但它们的判断需要接地与独立校验，而让同一个模型既分配标签又验证标签会带来循环评估的风险。因此，证据选择必须把每个标签连接到其源提交、补丁、受影响的代码行和分析过程，并且必须区分有直接证据支持的标签与仍不确定的标签。于是，第一个挑战是\textbf{\emph{构建能够追溯到其源提交、补丁和受影响代码行、并且能够按其支持证据的强度进行分层的漏洞标签。}}
+  
+  \textbf{\emph{第二}}，评估边界必须使训练代码与测试代码保持分离。重复与近重复在漏洞语料中十分常见，因为同一函数可能被跨项目复制，或被多次修复反复修改。当相似函数出现在划分的两侧时，模型可以通过回忆训练样本来取得高分，而不是通过检测缺陷。按提交划分需要格外小心，因为同一次修复所修改的函数共享上下文，绝不能跨越边界。跨数据集的比较还带来另一个重叠来源，因为来自一个集合的函数可能出现在另一个集合的训练划分中。关于跨数据集评估~\cite{crossdataset} 与数据污染~\cite{contamination} 的研究表明，此类重叠十分普遍。MinHash 与 LSH~\cite{minhash} 可以识别相似函数，PrimeVul~\cite{primevul} 则把重复移除与时间顺序划分结合起来。因此，该边界必须同时具备重复移除、提交原子性的时间划分，以及一条在跨数据集情形下移除训练与评估代码之间重叠的确定性规则。相应地，第二个挑战是\textbf{\emph{构建一个经过审计的评估边界，它移除重复与近重复代码、尊重修复提交的顺序，并在共同规则下支持跨数据集的比较。}}
+  
+  为应对这些挑战，我们提出 \textbf{VulDS}，一个带有可审计评估边界的七语言漏洞数据集。具体而言，我们收集 2019 至 2026 年间与 CVE 关联的修复提交，并为每个候选样本记录源提交、补丁、受影响的代码行和标注理由。我们把正例分层为四个证据层级，分别命名为 \texttt{strong}、\texttt{anchor}、\texttt{propagated} 和 \texttt{unresolved}。VulDS 为每个候选分配一个三元标签 $y\in\{1,0,\mathrm{Unknown}\}$：仅当候选携带已验证的证据（strong、anchor 或 propagated）时才为正样本，经证据裁定阶段后证据仍不足的候选被赋予显式 $\mathrm{Unknown}$ 标签，而不会被强制归入任一类；582 个这样的候选被排除在默认监督训练与二分类评测之外。我们沿调用者与被调用者关系最多追踪两跳以回溯相关候选样本，每个被回溯的候选样本都记录其种子、方向、跳数和路径。标签会对照一个 Joern 静态参考以及一次独立的盲测语言模型审查进行校验，后者衡量的是在观察同一份代码的两种视角下标签是否一致。我们移除完全重复与近重复函数，把提交归并为原子单元，按修复提交日期对这些单元排序，并施加一条确定性的跨数据集防护规则。这些流程共同产生 21,533 个库级候选，其中 20,538 个进入包含 44,275 条检测行的基准。我们用五个预训练代码模型在八个数据集上评估 VulDS，在 VulDS 测试集上取得 0.627 的平均 AUC，在其他数据集上取得 0.587，这表明跨数据集检测仍显著难于数据集内检测。
+  
+  本文的主要贡献总结如下。
+  \begin{itemize}
+  \item 我们提出 VulDS，一个七语言漏洞数据集，包含 21,533 个库级候选，其中 20,538 个进入包含 44,275 条检测行的基准。每个带证据的正例都携带其源提交、补丁、受影响的代码行和标注理由，四个证据层级让用户可以选择与其对缺失证据容忍度相匹配的视图。
+  \item 我们引入一个有界的跨过程传播流程，用于回溯与被修补函数相关的候选样本。每个被回溯的候选样本都记录其种子、方向、跳数和路径，因此候选样本与修复之间的关系可以被检查。
+  \item 我们构建一个经过审计的评估边界，包含重复移除、提交原子性的时间划分以及确定性的跨数据集去重。该边界在构建期间被施加并与数据一同发布，因此跨数据集的比较建立在共同规则之上。
+  \item 我们用五个预训练代码模型在八个数据集上评估 VulDS，在其自身测试集上取得 0.627 的平均 AUC，在其他数据集上取得 0.587。消融实验表明，构建机制在保持检测排序的同时扩大了覆盖范围并提升了可审计性。
+  \end{itemize}
+  
+  \section{相关工作}\label{sec:related}
+  
+  \subsection{漏洞检测数据集}\label{sec:related_datasets}
+  
+  早期的基于学习的漏洞检测器从代码序列和与漏洞相关的切片中学习模式，Lin 等人~\cite{vulnsurvey} 对此做了综述。VulDeePecker~\cite{vuldeepecker} 与 SySeVR~\cite{sysevr} 确立了这些表示在函数级分析中的有效性。随后 Big-Vul~\cite{bigvul} 从与 CVE 关联的提交中提取 C/C++ 函数对，Devign~\cite{devign} 增加了人工标注与程序结构图。Reveal~\cite{reveal} 重新评估了真实世界项目，而 CVEfixes~\cite{cvefixes} 与 VulData~\cite{vuldata} 以症状证据收集修复提交。D2A~\cite{d2a} 与 CrossVul~\cite{crossvul} 增加了差异分析与跨语言提交。LineVul~\cite{linevul} 与 VulRepair~\cite{vulrepair} 提供了行级与面向修复的数据。PrimeVul~\cite{primevul} 引入了一个更严格的基准，MegaVul~\cite{megavul}、VulBench~\cite{vulbench} 与 ICVul~\cite{icvul} 扩大了规模与时间覆盖。检测架构涵盖面向漏洞的分类器~\cite{vuldeelocator,vulcnn,vdetector}、图检测器~\cite{ivdetect,deepwukong,devign} 以及代码语言模型~\cite{vulberta,linevul}。
+  
+  这些数据集在规模、项目覆盖和标签清洗方面取得了进展，但公开发布的数据往往把被修改的函数直接当作正例，并且不暴露逐样本的证据字段。用户能看到一个二值标签，却无法检查补丁、受影响的代码行或判定背后的分析。VulDS 把证据链当作数据集的一部分。每个带证据的正例都携带差异、行级定位与根因分析，标签按来源进行分层。
+  
+  \begin{table*}[!t]
+  \centering
+  \caption{代表性漏洞数据集的比较。\cmark{} 与 \xmark{} 表示该属性在公开发布中是否存在。}
+  \label{tab:related}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{
+  @{}
+  >{\raggedright\arraybackslash}p{0.16\textwidth}
+  *{7}{>{\centering\arraybackslash}X}
+  @{}
+  }
+  \toprule
+  &
+  \multicolumn{2}{c}{\textbf{证据}} &
+  \textbf{覆盖} &
+  \multicolumn{3}{c}{\textbf{评估边界}} &
+  \textbf{校验} \\
+  \cmidrule(lr){2-3}
+  \cmidrule(lr){4-4}
+  \cmidrule(lr){5-7}
+  \cmidrule(lr){8-8}
+  \textbf{数据集} &
+  \textbf{\shortstack{逐样本\\证据}} &
+  \textbf{\shortstack{行级\\证据}} &
+  \textbf{\shortstack{跨过程\\覆盖}} &
+  \textbf{\shortstack{去重\\审计}} &
+  \textbf{\shortstack{时间\\划分}} &
+  \textbf{\shortstack{跨集\\防护}} &
+  \textbf{\shortstack{独立\\校验}} \\
+  \midrule
+  Big-Vul~\cite{bigvul} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+  CVEfixes~\cite{cvefixes} & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+  PrimeVul~\cite{primevul} & \xmark & \xmark & \xmark & \cmark & \cmark & \xmark & \xmark \\
+  MegaVul~\cite{megavul} & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+  ICVul~\cite{icvul} & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+  \midrule
+  \textbf{VulDS（本文）} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+  \bottomrule
+  \end{tabularx}
+  \end{table*}
+  
+  \subsection{标签证据与跨过程覆盖}\label{sec:related_labels}
+  
+  标签质量取决于标签是如何获得的，以及其支持证据延伸到多远。标签可以来自人工审查、静态分析或模型辅助。人工标注精确但代价高昂，因此大多数大规模数据集依赖提交挖掘与自动标注。静态分析为守卫检查与污点传播提供确定性的参考，但其规则只覆盖有限的一类漏洞模式。近期的 LLM 标注流水线通过多票判定与根因分析增加语义理解~\cite{llmvulnsurvey,safer,llm4vuln}。当同一个模型既分配标签又评判标签时，这类流水线存在幻觉与循环评估的风险。
+  
+  覆盖范围带来一个相关问题。基于差异的收集定位的是代码在哪里被改动，而不是根因位于何处。一次修复可能修改调用者，而缺陷位于被调用者，因此仅凭被修改的函数可能漏掉有漏洞的操作。已有工作通过扩大来源、增加跨语言提交规则~\cite{crossvul} 或把上下文组织为知识图~\cite{vulgraph} 来应对。这些方法提高了覆盖范围，但没有记录相关函数是如何被到达的。因此调用者与被调用者之间的缺口仍然是隐含的，其大小难以量化。
+  
+  VulDS 把标签获取与覆盖范围视为同一条证据链。LLM 充当证据整合者，其多票判定与根因分析连同来源信息一并存储。Joern CPG 参考提供独立的静态校验，而一个单独的语言模型盲测审查在无法访问已分配标签的情况下提供第二重一致性校验。这一设计使标签构建与标签验证处在彼此分离的路径上。在覆盖方面，有界传播沿调用关系最多追踪两跳，对置信度施加衰减，并存储种子、方向、跳数和路径。传播层是一个覆盖层，未决层则记录传播无法解决的那部分边界。
+  
+  \subsection{评估边界}\label{sec:related_boundary}
+  
+  标签证据本身并不能保证干净的评估。重复代码会影响漏洞检测结果。MinHash 与 LSH~\cite{minhash} 可以识别相似函数，PrimeVul~\cite{primevul} 把重复移除与时间顺序划分结合起来，而关于跨数据集评估~\cite{crossdataset} 与模型污染~\cite{contamination} 的研究表明有必要检查重叠。VulDS 在构建期间执行这些检查。它在内部移除完全重复与近重复函数，并在所比较的数据集之间移除训练与评估代码的完全匹配。发布的审计说明哪些关系是被保证的，以及哪些残余的相似形式是被度量过的。表~\ref{tab:related} 在证据、覆盖、边界和校验属性上比较了 VulDS 与代表性数据集。
+  
+  \section{问题定义与设计目标}\label{sec:problem}
+  
+  \subsection{样本定义}\label{sec:sample}
+  
+  给定一个函数 $f$ 及其上下文 $c$，函数级漏洞检测模型输出二分类决策。VulDS 为每个候选分配三元标签 $y_i\in\{1,0,\mathrm{Unknown}\}$ 之一：仅当候选满足已验证的证据条件（strong、anchor 或 propagated）时 $y{=}1$；经证据裁定阶段后证据仍不足的候选被赋予 $\mathrm{Unknown}$，且从不强制为 $\pm$；同文件中未被补丁触及的函数是操作负样本（$y{=}0$）。$\mathrm{Unknown}$ 样本与其层级元数据一同保留在发布的库中，但被排除在默认监督训练与二分类评测之外。VulDS 将样本定义为
+  \begin{equation}
+   d_i=(f_i,\,c_i,\,y_i,\,e_i,\,m_i),
+  \end{equation}
+  其中 $e_i$ 是证据，包含与漏洞相关的代码行、修复差异、CVE 来源和根因分析。$m_i$ 是治理元数据，包含标签来源、传播方向与跳数、置信度以及划分归属。$e_i$ 与 $m_i$ 均随数据集发布。它们使用户能够追溯一个标签并复现划分。
+  
+  \subsection{设计目标}\label{sec:goals}
+  
+  VulDS 沿三个可操作的目标定义质量。第一个目标是标签可审计性。每个带证据的正例都能被定位到具体代码行，并追溯到其修复提交与 CVE；未决候选在没有证据主张的情况下被保留。第二个目标是可建模的覆盖范围。当根因位于差异所触及的函数之外时，VulDS 提供一个带有衰减置信度的显式候选回溯机制。第三个目标是评估可靠性。没有任何完全重复跨越经过审计的训练-评估边界；在确定性匹配下不残留跨数据集重叠；测试集在时间上晚于训练数据。
+  
+  \section{VulDS 的构建}\label{sec:method}
+  
+  \subsection{总体流水线}\label{sec:pipeline}
+  
+  图~\ref{fig:pipeline} 追踪了 VulDS 从与 CVE 关联的修复到经过审计的检测基准的构建过程。面板 A 展示 CVE 记录如何与修复提交链接，以及去噪与解析如何产生函数级差异。面板 B 展示补丁与上下文证据如何分配弱标签，有界传播如何通过调用者与被调用者关系回溯相关候选，以及哪些字段记录其来源。面板 C 展示定义基准的内部去重、提交原子性时间划分和跨集防护。实现会缓存中间结果并以原子方式写入，因此失败的请求可以恢复，缺失的链接作为状态被保留而不是被静默丢弃。失败的请求被单独记录，且绝不会被当作负样本。
+  
+  \begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\linewidth]{vulds_overview_refined.png}
+  \caption{VulDS 构建总览。(A) CVE 记录与修复提交链接，补丁产生函数级差异。(B) 证据分配弱标签，有界传播记录种子、方向、跳数和路径。(C) 去重、提交原子性时间划分和跨集防护从 21,533 个库级候选中排除 582 个 $\mathrm{Unknown}$ 后得到 20,538 个防护后的 Extended 正例，并构成 44,275 条检测行的主基准；$\mathrm{Unknown}$ 候选仅保留在库中，不进入基准。}
+  \Description{三个面板展示构建流水线。CVE 记录导向链接的修复提交和函数级差异。证据层级包含 12,865 个 strong、7,702 个 anchor、384 个 propagated 和 582 个 unresolved 候选。传播示意图从 anchor 指向调用者与被调用者，并列出种子、方向、变量、跳数和路径作为来源字段。最后一个面板展示内部去重、提交原子性划分和跨集防护。}
+  \label{fig:pipeline}
+  \end{figure*}
+  
+  \subsection{证据收集}\label{sec:collection}
+  
+  数据源是 2019 至 2026 年的 NVD CVE 条目，以及 GitHub 上能够与之关联的公开修复提交。对每个 CVE，我们记录描述、CWE、时间信息以及关联提交。随后我们获取提交元数据与被改动的文件。抓取过程可重试并受限速，缺失或损坏的链接作为状态保留。这一阶段保留原始证据，且不分配最终标签。
+  
+  \subsection{差异去噪与函数切分}\label{sec:denoise}
+  
+  修复差异经过过滤，以移除没有实质语义的改动，例如仅注释和仅空白的改动。tree-sitter 解析修复前后的代码，把改动映射到函数范围，并保留行级位置。在修复前存在、又被修复删除的代码行被视为最直接的修复证据。注释与空白占比超过 0.05 的差异被移除，函数切分要求真实代码占比至少为 0.3。这些过滤器抑制了由格式化和解析失败引起的虚假改动。
+  
+  \subsection{基于证据的弱标注}\label{sec:labeling}
+  
+  弱标注由三部分组成。第一部分是初始证据分类。需要基于模型分类的候选样本接受 $N{=}3$ 次独立判断，至少两次判断构成多数结论。第二部分是根因分析。对于证据不足的候选样本，流水线执行最多八轮过程：提示中提供补丁、上下文和已有证据，并要求给出根因行号。第三部分是来源分层。标签根据支持它们的证据被分配到 \texttt{strong}、\texttt{anchor}、\texttt{propagated} 或 \texttt{unresolved} 层级。
+  
+  四个层级的含义如下。\texttt{strong} 层包含对差异删除行的直接命中。\texttt{anchor} 层包含由补丁与上下文证据形成的函数级漏洞锚点，包括在上下文检查期间被确认为安全修复的候选样本。\texttt{propagated} 层通过跨过程传播获得。\texttt{unresolved} 层包含在上下文检查之后证据仍然不足的候选样本。这些候选样本被赋予显式标签 $\mathrm{Unknown}$（$y{=}\mathrm{Unknown}$），并被排除在默认监督训练与二分类评测之外，而不会被强制归入任一类。
+  
+  分层是元数据，而不是二值标签。证据层级记录标签的来源。标签由表~\ref{tab:labelrule} 中的规则确定，是三元值 $y\in\{1,0,\mathrm{Unknown}\}$：一个候选样本只要满足任一已验证证据条件即为正例（$y{=}1$）；经裁定阶段后证据仍不足的候选被标注为 $\mathrm{Unknown}$，且从不强制为 $\pm$；无漏洞或解析失败的样本被排除。负例是同一文件中未被补丁触及的函数。
+  
+  VulDS 在一次构建之上提供三套标签集。Extended（\texttt{strong}+\texttt{anchor}+\texttt{propagated}）是\emph{默认}标签集，包含 20,951 个正样本。Strict（严格）包含 \texttt{strong} 与 \texttt{anchor} 候选。Full（Extended 加上 582 个 $\mathrm{Unknown}$ 候选）保留作为消融，用于量化将 Unknown 强制归入正样本集的代价。四个层级与操作性的负例一同发布，因此用户无需重建即可切换标签集。最终构建包含 12,865 个 \texttt{strong}、7,702 个 \texttt{anchor}、384 个 \texttt{propagated} 和 582 个 \texttt{unresolved} 候选。这些计数合计 21,533。$\mathrm{Unknown}$ 标签的含义是“证据不足的保留候选”，而非“已验证漏洞”；二分类评测仅在 $1/0$ 标注样本上进行，582 个 $\mathrm{Unknown}$ 候选从不进入任一类。
+  
+  \begin{table}[H]
+  \centering
+  \caption{标签判定规则。标签是三元值 $y\in\{1,0,\mathrm{Unknown}\}$；证据层级是元数据，而不是标签本身；$\mathrm{Unknown}$ 候选仅为库覆盖范围而保留，从不强制为 $\pm$。}
+  \label{tab:labelrule}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \fitwidth{%
+  \begin{tabular}{llll}
+  \toprule
+  条件 & 标签 & 层级 & 是否进入正例集 \\
+  \midrule
+  命中差异删除行 & $y=1$ & strong & 是 \\
+  函数级锚点 & $y=1$ & anchor & 是 \\
+  有界调用传播 & $y=1$ & propagated & 是 \\
+  证据不足 & $y=\mathrm{Unknown}$ & unresolved & 否（保留在库中；排除在默认监督训练与二分类评测之外） \\
+  无漏洞或解析失败 & 排除 & --- & 否 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \subsection{有界跨过程传播}\label{sec:propagation}
+  
+  设 $A$ 为高置信度锚点集合，$G=(V,E)$ 为调用图。从 $A$ 出发，受限的宽度优先传播沿 $G$ 向两个方向进行。$callee\_trust$ 方向在锚点函数中某个被检查变量流入其某个参数时检查被调用者。$caller\_taint$ 方向在补丁所修改的函数被调用、且调用点携带一个被污染变量时检查调用者。置信度按跳数衰减：
+  \begin{equation}
+   q_h=q_0\cdot\alpha^{h},\qquad \alpha=0.6,\quad h_{\max}=2 .
+  \end{equation}
+  每个传播得到的样本记录其种子、方向、携带变量、跳数和完整路径。跨过程传播的首要目标是扩大与漏洞相关的函数覆盖并保留证据来源，而不是直接优化下游检测性能。
+  
+  $caller\_taint$ 是主方向。$callee\_trust$ 因其证据更间接而形成单独的候选层。两跳候选是可选的，它们贡献了 384 个传播候选中的 22 个。偏好高精度视图的用户可以丢弃它们，代价是 0.1\% 的正例。默认的 Extended 标签集为可审计性而保留它们。传播层包含 384 个跳数已解析的候选，占 21,533 个正例的 1.8\%。其中 226 个为 $caller\_taint$，158 个为 $callee\_trust$；362 个为第 1 跳，22 个为第 2 跳。
+  
+  传播把覆盖范围扩展到差异之外。它回溯具有调用或污点关系的候选样本，并通过衰减的置信度表达证据距离。未决层记录覆盖边界中传播无法解决的部分。图~\ref{fig:pipeline} 的面板 B 同时展示了两个遍历方向以及所记录的来源字段。
+  
+  \subsection{构建期的数据治理}\label{sec:governance}
+  
+  数据治理有三个层面。第一个是内部边界。函数体经过字符串感知的注释剥离与空白压缩，近重复使用 MinHash-LSH~\cite{minhash} 识别。配置采用 token 级 5-gram shingle、128 个置换，Jaccard 阈值为 0.70。标识符事先归一化为 \texttt{\$VAR}，因此改名后的克隆仍能被检测到。同一个 CVE 或提交绝不会跨越划分。
+  
+  第二个层面是时间划分。划分是提交原子性的，因此一次修复提交的所有函数都进入同一个划分。提交组按提交日期排序，两个置于提交之间的全局切点近似 70/10/20 的比例。提交与 CVE 披露之间的上界为 365 天。由于切分是提交粒度的，共享同一日历日期的提交可能落在切点的任一侧。实测边界为：训练截至 2026-02-26，验证从 2026-02-26 至 2026-04-20，测试从 2026-04-20 至 2026-08-15。库中全部 4,292 个测试正例函数，以及检测基准中使用的全部 4,135 个测试正例函数，都对应 2026 年的修复提交。
+  
+  第三个层面是跨集去重。键是去除空白后的函数体的 SHA1，按拼接后的代码 token 计算。匹配与语言无关、区分大小写，且不做 AST 归一化。我们把 VulDS 与七个比较来源进行匹配，即六个外部数据集（Big-Vul、Devign、Reveal、PrimeVul、TitanVul 和 ICVul）以及 VulDS 的 C/C++ 子集。所有验证与测试哈希的并集构成一个防护集，任何命中该防护集的训练样本都被移除。每个验证集还会丢弃与其自身测试集重叠的样本，因此阈值选择绝不会触及测试样本。当外部数据集的某个已发布评估划分包含来自其自身训练划分的函数时，我们在同一哈希规则下清洗该评估划分，并单独报告移除数量。该防护保证两个关系。在 VulDS 内部，没有任何训练函数匹配验证或测试函数。跨数据集时，来自任何受审计源的训练函数都不匹配来自任何受审计目标的评估函数。
+  
+  VulDS 在内部同时施加完全重复与近重复移除。外部数据集与 VulDS 之间、以及彼此之间只按完全匹配进行比对，不做近重复删除。因此跨数据集的结论只覆盖精确重复，语义近重复仍可能残留，本文单独报告其审计结果。第~\ref{sec:rq2} 节评估了由此得到的边界与被移除的重叠部分。
+  
+  \section{数据集分析}\label{sec:analysis}
+  
+  \subsection{规模与划分}\label{sec:scale}
+  
+  VulDS 在库中包含 21,533 个有漏洞函数候选。经过跨集防护与负例配对后，20,538 个 Extended 正例用于检测基准。它们按修复提交时间划分为 14,319 个训练、2,084 个验证和 4,135 个测试正例。数据集覆盖七种语言，即 C、C++、Go、Java、JavaScript、Python 和 Rust，时间跨度为 2019 至 2026 年。
+  
+  本文使用三种计数单位。正例有漏洞函数是库级正例，防护前为 21,533 个，基准中为 20,538 个。操作性负例函数是同一文件中未被触及的函数，共 23,737 个。检测行是正负配对，总数为 44,275 条，划分为 30,875 条训练、4,369 条验证和 9,031 条测试行。层级计数的变化与行计数的变化之间相差的就是配对负例。例如，传播层贡献 384 个库级正例，其中 263 个落在训练中，这些在配对后新增 515 条检测训练行。因此，主实验一律使用 Extended 基准（20,538 个正例、44,275 条检测行、9,031 条测试行）；描述性语言与 CWE 统计使用审计快照（9,431 条测试行）；2-epoch 辅助协议使用早期 Full 构建的 9,307 行测试集。
+  
+  构建从范围内 42,142 条 NVD CVE 记录开始。其中 16,045 条在函数抽取阶段失败，原因是无法恢复被改动的函数。其余记录再经过六项过滤，即落在时间窗之外 2,350 条、缺少补丁元数据 587 条、超出规模上限 1,146 条、未通过时间穿越检查 370 条、仅格式改动 280 条、仅测试代码 96 条。标签过滤将 1,989 个候选判为非安全、21 个判为不可判定、18 个判为低置信度而剔除。另有 5,466 次标注调用在传输层失败，这些候选被保留为显式状态，并在后续一轮重新标注，而不是被丢弃或被当作负例。由于一条记录可能同时不通过多项检查，这些计数并不构成对 42,142 条记录的分割，最终有 21,766 个候选留存。合并移除 13 个合并内重复，得到 21,753 个候选。上下文检查移除 220 个非安全改动，留下 21,533 个库级正例。跨集防护随后移除 413 个与评估代码重叠的 Extended 正例，最终的负例配对得到 20,538 个基准正例。
+  
+  表~\ref{tab:version} 报告了层级构成。锚定候选由函数级补丁与上下文证据支持，包括修复形式不同于直接删除行命中的情形。未决层为覆盖而保留候选并补全正例集。
+  
+  对每个有漏洞函数，负样本从同一文件中选取一个未被补丁触及的函数。每个正例最多选取两个负例，优先选择长度最接近的函数。每个划分的负例总数上限为正例数的九倍。跨划分的实际比例约为 $1{:}1.10$ 至 $1{:}1.18$。在基准中，训练包含 14,319 个正例和 16,556 个负例，测试包含 4,135 个正例和 4,896 个负例。
+  
+  \begin{table}[H]
+  \centering
+  \caption{库级层级构成与主基准口径。本表为跨集防护前的库级（library）统计：21,533 个正例，含 582 个 $\mathrm{Unknown}$。主实验使用防护后的 Extended 基准（benchmark）：排除 $\mathrm{Unknown}$ 并经跨集防护后为 20,538 个正例（训练 14,319 / 验证 2,084 / 测试 4,135）与 44,275 条检测行（30,875 / 4,369 / 9,031）。Full 消融构建将 $\mathrm{Unknown}$ 强制为正，仅用于消融列。}
+  \label{tab:version}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \fitwidth{%
+  \begin{tabular}{lrrl}
+  \toprule
+  层级 & 数量 & 占比 & 说明 \\
+  \midrule
+  strong & 12,865 & 59.7\% & 直接差异命中 \\
+  anchor & 7,702 & 35.8\% & 函数级 \\
+  propagated & 384 & 1.8\% & 第 1 跳 362，第 2 跳 22 \\
+  unresolved & 582 & 2.7\% & 被赋予 $\mathrm{Unknown}$；仅保留在库中；排除在默认监督训练与二分类评测之外 \\
+  \midrule
+  合计（库级，防护前） & 21,533 & 100\% & 含 582 个 $\mathrm{Unknown}$ \\
+  主基准（防护后，Extended） & 20,538 & 95.4\% & 训练/验证/测试 14,319/2,084/4,135 \\
+  行数（训练/验证/测试） & 30,875/4,369/9,031 & --- & 含负例 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \subsection{语言与 CWE 分布}\label{sec:language}
+  
+  图~\ref{fig:lang} 展示了语言与提交年份分布。本文区分三个构建口径。描述性审计快照有 9,431 条测试行和 4,326 个正例，只用于语言与 CWE 构成统计，不用于性能比较。Full 消融构建有 9,307 条测试行，把 582 个 $\mathrm{Unknown}$ 候选强制视为正例，只用于 2-epoch 辅助协议与消融列。主实验的 Extended 基准有 9,031 条测试行和 4,135 个正例，排除 $\mathrm{Unknown}$ 并施加最终跨集防护。除特别说明，正文报告的性能均来自 Extended 基准。表~\ref{tab:language} 报告了各语言测试子集的大小以及 CodeBERT 的精确率、召回率和 F1。\texttt{<other>} 类拥有最多的正例数（787 个），其次是 CWE-22（371 个）和 CWE-918（233 个），这反映了非典型或未分类漏洞的存在；这些高频类型上的召回率为 0.91 至 0.98。因此我们把整体指标与类别分布一并解读，主要 CWE 类型及其召回率见表~\ref{tab:cwe}。
+  
+  \begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\linewidth]{fig5_lang_time.pdf}
+  \Description{两个面板。(a) 描述性审计快照的七种语言行数（9,431 行）；(b) Full 消融构建的训练、验证、测试时间划分（31,721/4,464/9,307 行）。主实验 Extended 基准的测试集为 9,031 行。}
+  \caption{VulDS 的语言覆盖与时间划分。(a) 描述性审计快照（9,431 行、4,326 个正例）的七种语言行数，仅用于构成统计；(b) Full 消融构建的提交原子性划分（训练 31,721、验证 4,464、测试 9,307 条检测行），切分于 2026-02-26 与 2026-04-20；主实验的 Extended 基准测试集为 9,031 行。}
+  \label{fig:lang}
+  \end{figure*}
+  
+  \begin{table}[H]
+  \centering
+  \caption{各语言测试子集及 CodeBERT 在描述性审计快照上的性能（9,431 行；4,326 个正例；仅用于构成描述，不用于主实验比较）。}
+  \label{tab:language}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \fitwidth{%
+  \begin{tabular}{lrrrrr}
+  \toprule
+  语言 & 样本数 & 正例数 & 精确率 & 召回率 & F1 \\
+  \midrule
+  C & 1,600 & 657 & 0.4136 & 0.9833 & 0.5822 \\
+  C++ & 360 & 162 & 0.4583 & 0.9506 & 0.6185 \\
+  Go & 1,363 & 629 & 0.4840 & 0.9634 & 0.6443 \\
+  Java & 752 & 350 & 0.4855 & 0.9057 & 0.6321 \\
+  JavaScript & 1,660 & 915 & 0.5688 & 0.9672 & 0.7163 \\
+  Python & 3,101 & 1,346 & 0.4512 & 0.9175 & 0.6049 \\
+  Rust & 595 & 267 & 0.4569 & 0.9925 & 0.6257 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \begin{table}[H]
+  \centering
+  \caption{主要 CWE 类型及在构成测试样本上的召回率。\texttt{<other>} 行为残余桶；其余类型省略。}
+  \label{tab:cwe}
+  \small
+  \begin{tabular}{lrr}
+  \toprule
+  CWE & 正例数 & 召回率 \\
+  \midrule
+  \texttt{<other>} & 787 & 0.9530 \\
+  CWE-22 & 371 & 0.9623 \\
+  CWE-918 & 233 & 0.9528 \\
+  CWE-79 & 229 & 0.9127 \\
+  CWE-400 & 161 & 0.9068 \\
+  CWE-862 & 159 & 0.9497 \\
+  CWE-94 & 151 & 0.9205 \\
+  CWE-639 & 136 & 0.9485 \\
+  CWE-863 & 122 & 0.9180 \\
+  CWE-20 & 121 & 0.9835 \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+  
+  \section{实验设置}\label{sec:setup}
+  
+  \subsection{数据集与基准}\label{sec:benchmarks}
+  
+  统一评估使用八个数据集。其中四个是现有基准，即 Big-Vul~\cite{bigvul}、Devign~\cite{devign}、Reveal~\cite{reveal} 和 PrimeVul~\cite{primevul}。VulDS 及其 C/C++ 子集 VulDS-CCPP 构成两个来源。TitanVul~\cite{titanvul} 与 ICVul~\cite{icvul} 是我们构建为统一函数级版本的近期数据集。TitanVul 包含 60,422 个训练样本（其中 30,148 个正例）、3,911 个验证样本和 5,397 个测试样本。其样本按 CVE 分组，并按提交时间外推进行划分。ICVul 包含 6,105 个训练样本（其中 1,891 个正例）、886 个验证样本和 886 个测试样本。这八个数据集共同构成第~\ref{sec:rq1} 节中的 $8\times8$ 矩阵。
+  
+  跨集去重在同一确定性规则下施加于全部八个数据集。训练防护移除与任何验证或测试样本匹配的训练样本。评估划分被清洗掉与来自任何来源的训练数据重复的样本。第~\ref{sec:rq2} 节中的审计报告由此产生的移除。
+  
+  \subsection{模型与指标}\label{sec:models}
+  
+  我们使用五个预训练代码模型，即 CodeBERT~\cite{codebert}、CodeBERTa、GraphCodeBERT~\cite{graphcodebert}、PLBART 和 CodeT5。每个模型分别在八个训练集上训练，并在全部八个目标集上评估，由此得到 40 个模型和 320 个模型-目标组合。
+  
+  我们使用 AUC 与 F1 作为主要的比较指标。AUC 是受试者工作特征曲线下的面积，衡量跨决策阈值的排序性能。F1 在选定阈值上结合精确率与召回率。评估还记录 PR-AUC、MCC 和平衡准确率，完整结果文件随发布提供。我们以 AUC 作为主要排序指标，因为被标注为有漏洞的函数占比在不同数据集之间不同。F1 使用在模型验证集上选定、随后固定用于评估的阈值。同时也报告阈值为 0.5 时的 F1 作为比较。
+  
+  \subsection{训练协议}\label{sec:protocol}
+  
+  主矩阵、证据层消融和鲁棒性实验使用 6 个 epoch、批大小 8、梯度累积 4、有效批大小 32、学习率 $2\times10^{-5}$、最大序列长度 512、最大训练样本 80,000，随机种子 42。辅助组（包括滚动起点实验）使用 2 个 epoch、批大小 4、梯度累积 8，并在适用时使用种子 42 至 44。每个实验组共享完全相同的数据流水线，仅在所操纵的因素上不同。
+  
+  各数据集的训练正例比例差异很大，因此固定 0.5 阈值会系统性地扭曲跨集比较。每个模型在其自身验证集上选择使 F1 最大的阈值，并对所有目标固定该阈值。以 CodeBERT 为例，在 VulDS-CCPP 上按选定阈值得到的 F1 为 0.587，而固定 0.5 阈值时为 0.036。在 VulDS 上，两个数值分别为 0.632 和 0.482。对于自测分数很高的 Big-Vul，两个数值接近，为 0.795 和 0.770。因此，在正例比例不同的数据集之间进行公平比较时，选定阈值是必要的。
+  
+  \section{结果与分析}\label{sec:results}
+  
+  我们围绕四个研究问题组织实验。RQ1 询问数据集在跨数据集时的表现如何。RQ2 询问评估边界是否干净。RQ3 询问标签是否可靠。RQ4 询问哪些构建因素影响泛化。每个小节报告一个问题的动机、实验设计与结论。
+  
+  \subsection{RQ1. 跨数据集性能与迁移稳定性}\label{sec:rq1}
+  
+  表~\ref{tab:modelds} 报告了五个模型在八个数据集上各自域内测试 AUC；最后一行是每个模型的跨数据集均值，最后一列是每个数据集的跨模型均值。域内区分度差异很大。Big-Vul 是最容易的目标，平均 AUC 为 0.915，TitanVul 最难，均值为 0.568。VulDS 达到 0.627 的平均 AUC，五个模型在其上的取值跨度为 0.592 至 0.638；VulDS-CCPP 的均值为 0.606，跨度为 0.574 至 0.623。
+  
+  表~\ref{tab:crossAUC} 报告了全部五个模型在每个训练来源与目标上的 AUC；对角线为自测，最后一列为其余七个目标的均值。表~\ref{tab:transfer} 汇总了自测 AUC、跨目标平均 AUC 以及 AUC 变化。按模型平均，VulDS 达到 0.627 的自测 AUC 和 0.587 的跨目标均值。VulDS-CCPP 达到 0.606 和 0.563。PrimeVul 达到 0.830 和 0.588，Big-Vul 达到 0.915 和 0.578。
+  
+  \begin{table}[H]
+  \centering
+  \caption{五个模型在八个数据集上的域内测试 AUC。最后一行为模型均值，最后一列为数据集均值。}
+  \label{tab:modelds}
+  \scriptsize
+  \setlength{\tabcolsep}{2pt}
+  \fitwidth{%
+  \begin{tabular}{lrrrrrr}
+  \toprule
+  数据集 & CodeBERT & CodeBERTa & GC-BERT & PLBART & CodeT5 & 均值 \\
+  \midrule
+  Big-Vul & .972 & .981 & .970 & .862 & .788 & .915 \\
+  Devign & .696 & .709 & .711 & .679 & .618 & .683 \\
+  Reveal & .800 & .829 & .802 & .833 & .769 & .807 \\
+  PrimeVul & .834 & .825 & .835 & .840 & .818 & .830 \\
+  VulDS & .638 & .632 & .638 & .634 & .592 & .627 \\
+  VulDS-CCPP & .598 & .623 & .622 & .613 & .574 & .606 \\
+  TitanVul & .594 & .567 & .582 & .575 & .522 & .568 \\
+  ICVul & .586 & .623 & .628 & .613 & .561 & .602 \\
+  \midrule
+  均值 & .713 & .716 & .715 & .702 & .654 & .700 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \begin{table*}[!t]
+  \centering
+  \caption{全部五个模型的跨数据集 AUC。每个块为一个模型；行为训练来源，列为目标。对角线为自测，Trans.\ 为其余七个目标的均值。}
+  \label{tab:crossAUC}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrrrrrrrr}
+  \toprule
+  模型 & 来源$\backslash$目标 & BigV & Dev & Rev & Prim & VulDS & V-CPP & Titan & ICV & Trans. \\
+  \midrule
+  \multirow{8}{*}{CodeBERT} & Big-Vul & \textbf{.972} & .535 & .653 & .757 & .518 & .539 & .485 & .526 & .573 \\
+   & Devign & .754 & \textbf{.696} & .572 & .681 & .523 & .520 & .482 & .544 & .582 \\
+   & Reveal & .609 & .517 & \textbf{.800} & .765 & .547 & .549 & .492 & .520 & .571 \\
+   & PrimeVul & .879 & .543 & .665 & \textbf{.834} & .559 & .573 & .462 & .491 & .596 \\
+   & VulDS & .596 & .554 & .647 & .749 & \textbf{.638} & .644 & .481 & .457 & .590 \\
+   & VulDS-CCPP & .579 & .508 & .610 & .700 & .594 & \textbf{.598} & .493 & .493 & .568 \\
+   & TitanVul & .417 & .492 & .468 & .377 & .463 & .464 & \textbf{.594} & .522 & .458 \\
+   & ICVul & .579 & .533 & .557 & .503 & .527 & .509 & .523 & \textbf{.586} & .533 \\
+  \midrule
+  \multirow{8}{*}{CodeBERTa} & Big-Vul & \textbf{.981} & .528 & .632 & .715 & .529 & .548 & .487 & .477 & .559 \\
+   & Devign & .700 & \textbf{.709} & .380 & .301 & .480 & .469 & .512 & .515 & .480 \\
+   & Reveal & .630 & .514 & \textbf{.829} & .766 & .537 & .556 & .482 & .509 & .570 \\
+   & PrimeVul & .953 & .551 & .661 & \textbf{.825} & .561 & .577 & .463 & .472 & .605 \\
+   & VulDS & .597 & .542 & .652 & .699 & \textbf{.632} & .634 & .484 & .481 & .584 \\
+   & VulDS-CCPP & .502 & .533 & .627 & .644 & .616 & \textbf{.623} & .492 & .479 & .556 \\
+   & TitanVul & .428 & .492 & .454 & .362 & .463 & .458 & \textbf{.567} & .517 & .453 \\
+   & ICVul & .560 & .491 & .546 & .498 & .510 & .505 & .541 & \textbf{.623} & .522 \\
+  \midrule
+  \multirow{8}{*}{GraphCodeBERT} & Big-Vul & \textbf{.970} & .529 & .679 & .753 & .512 & .552 & .488 & .507 & .574 \\
+   & Devign & .723 & \textbf{.711} & .548 & .379 & .508 & .486 & .500 & .503 & .521 \\
+   & Reveal & .658 & .523 & \textbf{.802} & .765 & .522 & .543 & .481 & .537 & .576 \\
+   & PrimeVul & .900 & .544 & .677 & \textbf{.835} & .567 & .580 & .459 & .484 & .602 \\
+   & VulDS & .634 & .544 & .672 & .761 & \textbf{.638} & .644 & .477 & .463 & .599 \\
+   & VulDS-CCPP & .596 & .527 & .620 & .719 & .611 & \textbf{.622} & .485 & .485 & .578 \\
+   & TitanVul & .397 & .490 & .486 & .333 & .461 & .455 & \textbf{.582} & .532 & .451 \\
+   & ICVul & .552 & .503 & .571 & .475 & .515 & .503 & .521 & \textbf{.628} & .520 \\
+  \midrule
+  \multirow{8}{*}{PLBART} & Big-Vul & \textbf{.862} & .540 & .734 & .807 & .574 & .581 & .469 & .472 & .597 \\
+   & Devign & .577 & \textbf{.679} & .604 & .617 & .506 & .520 & .507 & .479 & .545 \\
+   & Reveal & .652 & .518 & \textbf{.833} & .799 & .555 & .561 & .470 & .513 & .581 \\
+   & PrimeVul & .668 & .533 & .689 & \textbf{.840} & .578 & .580 & .458 & .489 & .571 \\
+   & VulDS & .629 & .537 & .634 & .746 & \textbf{.634} & .640 & .475 & .466 & .590 \\
+   & VulDS-CCPP & .569 & .528 & .601 & .664 & .610 & \textbf{.613} & .492 & .495 & .566 \\
+   & TitanVul & .397 & .494 & .472 & .348 & .458 & .474 & \textbf{.575} & .557 & .457 \\
+   & ICVul & .549 & .509 & .550 & .511 & .509 & .501 & .539 & \textbf{.613} & .524 \\
+  \midrule
+  \multirow{8}{*}{CodeT5} & Big-Vul & \textbf{.788} & .537 & .696 & .785 & .550 & .550 & .486 & .513 & .588 \\
+   & Devign & .540 & \textbf{.618} & .605 & .640 & .509 & .525 & .514 & .490 & .546 \\
+   & Reveal & .602 & .529 & \textbf{.769} & .759 & .514 & .518 & .482 & .510 & .559 \\
+   & PrimeVul & .658 & .530 & .670 & \textbf{.818} & .550 & .556 & .473 & .506 & .563 \\
+   & VulDS & .561 & .532 & .610 & .704 & \textbf{.592} & .597 & .500 & .489 & .570 \\
+   & VulDS-CCPP & .535 & .526 & .547 & .633 & .568 & \textbf{.574} & .504 & .511 & .546 \\
+   & TitanVul & .388 & .518 & .447 & .343 & .491 & .479 & \textbf{.522} & .509 & .454 \\
+   & ICVul & .477 & .526 & .475 & .452 & .525 & .516 & .518 & \textbf{.561} & .499 \\
+  \bottomrule
+  \end{tabular}
+  \end{table*}
+  
+  \begin{table}[H]
+  \centering
+  \caption{自测 AUC 与在其他数据集上的平均 AUC。AUC 变化提供了描述性比较。}
+  \label{tab:transfer}
+  \small
+  \fitwidth{%
+  \begin{tabular}{lccc}
+  \toprule
+  训练来源 & 自测 AUC & 跨目标平均 AUC & AUC 变化 $\Delta$ \\
+  \midrule
+  VulDS & .627 & .587 & $-0.040$ \\
+  VulDS-CCPP & .606 & .563 & $-0.043$ \\
+  ICVul & .602 & .519 & $-0.083$ \\
+  TitanVul & .568 & .455 & $-0.113$ \\
+  Devign & .683 & .535 & $-0.148$ \\
+  Reveal & .807 & .572 & $-0.235$ \\
+  PrimeVul & .830 & .588 & $-0.243$ \\
+  Big-Vul & .915 & .578 & $-0.336$ \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  AUC 变化为：VulDS 为 $-0.040$，VulDS-CCPP 为 $-0.043$，ICVul 为 $-0.083$，TitanVul 为 $-0.113$，Devign 为 $-0.148$，Reveal 为 $-0.235$，PrimeVul 为 $-0.243$，Big-Vul 为 $-0.336$。Big-Vul 拥有最高的自测 AUC，但下降幅度最大。VulDS 与 VulDS-CCPP 的绝对变化最小。因此，跨数据集结果把数据集内区分度与跨数据集性能区分开来。
+  
+  附录~\ref{sec:appendix} 中的表~\ref{tab:crossF1} 报告 F1 矩阵。在 VulDS 与 VulDS-CCPP 上训练的模型的平均 F1 与 Devign、TitanVul 和 ICVul 的接近。在 Devign 上训练、在 VulDS 上测试的模型平均 F1 为 0.619，而 AUC 为 0.505。这个例子说明为什么 F1 应与 AUC 一同解读。我们把 F1 与 AUC 并列解释，而不是将其作为泛化能力的独立度量。
+  
+  附录：外部检查点在 Extended 目标集上的重评估。保持六个外部数据集的种子 42 检查点组冻结，在 Extended VulDS 测试集上重新打分后，VulDS 列的五模型平均 AUC 变化不超过 0.002（Big-Vul 0.537$\rightarrow$0.538，Devign 0.505，Reveal 0.535，PrimeVul 0.563$\rightarrow$0.565，TitanVul 0.468，ICVul 0.517），来源排序不变。在较小的 C/C++ 目标（$n{=}1{,}863$）上变化达到 $-0.027$（Big-Vul 0.554$\rightarrow$0.527）与 $+0.011$（ICVul 0.507$\rightarrow$0.518）；这些差异来自目标集变化，仅为完整性报告。因此表~\ref{tab:crossAUC} 与表~\ref{tab:crossF1} 中外部来源行保留冻结构建的数值，而 VulDS/VulDS-CCPP 来源行使用完全重训的 Extended 数值。
+  
+  附录~\ref{sec:appendix} 中的表~\ref{tab:match} 对训练规模与语言进行了均衡。每个来源被下采样到 10,000 个训练样本并训练七个 epoch，这给出 2,191 次优化器更新，与 31,721 行的 VulDS 训练在两个 epoch 下的 1,984 次更新相当。VulDS-CCPP 从同样的 10k 预算训练，以便在 C/C++ 目标上训练与测试语言匹配。在 VulDS 测试集上，使用 10k 样本的 VulDS 在 CodeBERTa 上达到 0.6056，在 GraphCodeBERT 上达到 0.6152。PrimeVul 达到 0.5424 和 0.5259，Big-Vul 达到 0.5156 和 0.4997，TitanVul 达到 0.4808 和 0.4953。把 VulDS 削减到 10k 仅损失 0.023 和 0.022 的 AUC，即原生迁移的 96\% 至 97\%。
+  
+  Big-Vul 在域内区分度上的损失最大，在 CodeBERTa 上从 0.9810 降到 0.9328，在 GraphCodeBERT 上从 0.9703 降到 0.9349。因此，其异常高的自测分数是由大规模训练划分带来的，而不是由可迁移的语义带来的。语言匹配把 C/C++ 目标提高 0.009 和 0.018，但把多语言 VulDS 目标降低 0.035 和 0.020，因此 C/C++ 差距中只有 0.01 至 0.02 可归因于语言。
+  
+  PrimeVul 与 Big-Vul 并非相互独立。在 184,427 个 PrimeVul 训练样本中，有 82,061 个（即 44.5\%）携带指向 Big-Vul 的 \texttt{big\_vul\_idx} 指针。同一指针出现在 PrimeVul 测试划分的 2.0\% 与其验证划分的 1.5\% 中。这些数据集之间的相互迁移在一定程度上比较的是同一批记录的副本。这解释了为什么 PrimeVul$\to$Big-Vul、Reveal$\to$PrimeVul 和 Big-Vul$\to$PrimeVul 是三个最高的非对角线 AUC 项。在排除每一个同源对之后，跨目标均值变为 VulDS-CCPP 0.563、VulDS 0.587、PrimeVul 0.550 和 Big-Vul 0.548。VulDS 的排序保持不变。
+  
+  \subsection{RQ2. 评估边界与时间外推}\label{sec:rq2}
+  
+  跨八个数据集的精确匹配（去除空白后的 SHA1）产生总计 4,463 的逐数据集移除量。TitanVul 占 2,477，VulDS 占 993，VulDS-CCPP 占 993。其余数据集在训练防护下为 0。由于 VulDS-CCPP 是 VulDS 的子集，且 47 个 TitanVul 样本在 VulDS 中重复出现，去重后的并集为 3,423。表~\ref{tab:dedup} 按数据集细分了移除量。这些计数来自将每个训练函数与评估哈希并集进行精确匹配，验证集还会丢弃与其自身测试集匹配的函数。去重之前，TitanVul 训练集与 PrimeVul 和 Devign 测试集分别重叠 1,194 和 626 个样本。VulDS 训练集与 PrimeVul 测试集重叠 975 个样本。移除这些重叠可防止跨集分数部分反映记忆效应。该审计只覆盖字面重复；近重复只作审计，不参与移除。
+  
+  \begin{table}[H]
+  \centering
+  \caption{训练防护下的跨集去重审计。去重并集移除了在 VulDS 中重复出现的 993 个 C/C++ 样本和 47 个 TitanVul 样本。}
+  \label{tab:dedup}
+  \small
+  \fitwidth{%
+  \begin{tabular}{lrr}
+  \toprule
+  训练集 & 移除数 & 去重后重叠 \\
+  \midrule
+  VulDS & 993 & 0 \\
+  VulDS-CCPP & 993 & 0 \\
+  TitanVul & 2,477 & 0 \\
+  其余五个数据集 & 0 & 0 \\
+  \midrule
+  合计（逐数据集） & 4,463 & --- \\
+  去重并集 & 3,423 & 0 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  该项审计同样适用于评估划分。Big-Vul 提供 33,050 条测试行，包含 31,628 个不同函数，其中 24,105 个（即 76.2\%）是 Big-Vul 训练函数的完全匹配；由于只使用精确匹配，该比例是重复比例的下界。加上与 PrimeVul 训练、Devign 和 Reveal 的匹配后，并集为 27,971。清洗后的测试划分包含 3,657 行（每个保留函数一行），其中有 134 个正例；验证在跨数据集防护与验证-测试检查之后，从已发布的 33,049 行缩减为 3,218 行，其中包含 168 个正例。这一结果表明，Big-Vul 已发布测试函数中有很大一部分在其自身训练划分中重复出现。因此我们在清洗后的测试集上报告 Big-Vul 的自测与迁移结果。
+  
+  VulDS 区分修复提交时间、CVE 披露时间与数据收集时间。每个修复提交对应一个划分，切分日期为 2026 年 2 月 26 日和 4 月 20 日。最晚的训练提交为 2026-02-26，验证覆盖 2026-02-26 至 2026-04-20，测试覆盖 2026-04-20 至 2026-08-15。测试集完全由 2026 年的提交构成，晚于所有训练提交。该测试集上的五模型平均 AUC 为 0.627，标准差为 0.018。表~\ref{tab:modelds} 报告了该测试集上各模型的 AUC，表~\ref{tab:crossAUC} 把它与迁移到同一测试集的其余七个来源的 AUC 进行比较。
+  
+  为避免依赖单一的 2026 年测试集，我们构建了一个三折滚动外推，见表~\ref{tab:rolling}。第 $Y$ 折在 $Y$ 年之前的提交上训练，在 $Y$ 年的提交上测试。训练规模分别为 10,724、14,978 和 20,104 条检测行，测试规模分别为 5,127、7,637 和 17,822 条检测行。2026 折覆盖全部 2026 年提交，而主测试划分覆盖 2026-04-20 至 2026-08-15，因此两个测试计数按构造不同。CodeBERT 的测试 AUC 为 0.627、0.622 和 0.624，GraphCodeBERT 为 0.625、0.631 和 0.635。各折之间的变化低于 0.01，属于种子波动量级。因此时间结论不依赖于单一年份的测试集。
+  
+  \begin{table}[H]
+  \centering
+  \caption{按年份的滚动起点外推。第 $Y$ 折在早于 $Y$ 年的提交上训练，在 $Y$ 年的提交上测试。计数为检测行。}
+  \label{tab:rolling}
+  \scriptsize
+  \setlength{\tabcolsep}{2pt}
+  \fitwidth{%
+  \begin{tabular}{lrrrrr}
+  \toprule
+  折 & 训练/测试行数 & \multicolumn{2}{c}{AUC} & \multicolumn{2}{c}{$\mathrm{F1}(\tau^*)$} \\
+  \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+   & & CodeBERT & GC-BERT & CodeBERT & GC-BERT \\
+  \midrule
+  2024 & 10,724 / 5,127 & 0.6268 & 0.6252 & 0.6415 & 0.6406 \\
+  2025 & 14,978 / 7,637 & 0.6219 & 0.6307 & 0.6360 & 0.6331 \\
+  2026 & 20,104 / 17,822 & 0.6238 & 0.6352 & 0.6379 & 0.6399 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \subsection{RQ3. 标签可靠性与来源分层}\label{sec:rq3}
+  
+  标签可靠性由两个独立的自动化校验支持。第一个是 Joern CPG 基于规则的静态参考集。第二个是由一个独立语言模型进行的盲测审查，它看到代码与补丁，但看不到已分配的标签。这两个程序针对同一证据提供第二意见。
+  
+  在 1,300 个参考中，662 个是可比的。总体一致率为 86.6\%，95\% 置信区间为 $[0.840,0.891]$。可比参考以正例为主，因此我们在原始一致率之外报告患病率调整偏差调整 kappa（PABAK）。PABAK 为 0.73，敏感度为 0.895。不一致主要由“静态参考为正、语言模型为负”这一模式主导，因此该审查比静态规则更为保守。
+  
+  表~\ref{tab:strata} 按证据来源对一致率进行了分层，并给出 Wilson 95\% 置信区间。\texttt{strong} 候选的一致率为 0.899 $[0.863,0.926]$，并在合并估计中占主导。\texttt{anchor} 候选（$n{=}47$）的一致率为 0.957 $[0.858,0.988]$，\texttt{propagated} 候选（$n{=}21$）为 0.857 $[0.654,0.950]$。在 424 个带证据的参考中，一致率为 0.903，95\% 置信区间为 $[0.871,0.928]$。\texttt{anchor} 与 \texttt{propagated} 的区间较宽，因为其参考集较小，因此我们把它们解读为与 \texttt{strong} 层一致，而不是等同于 \texttt{strong} 层。\texttt{unresolved} 候选构成覆盖层，不作为带证据的参考使用。
+  
+  一个单独的语言模型评审者对全部 662 个可比样本做出盲测对抗性判断。与静态参考的一致率为 73.3\%，95\% 置信区间为 $[0.696,0.764]$；与流水线标签的一致率为 73.4\%，$[0.698,0.766]$；三方一致率为 66.6\%。该评审者比静态规则更具对抗性，但它仍在约四分之三的样本上达成一致。该结果提供了不重复使用原始标签的第二重一致性校验。
+  
+  对传播层的一次盲测审查评估了主方向 $caller\_taint$。在 226 个 $caller\_taint$ 候选中，严格关联率为 0.447，宽松关联率为 0.708，这支持该方向作为主要传播路径的作用。$callee\_trust$ 构成单独的候选层，第 2 跳候选仅为可审计性而保留。表~\ref{tab:layeruse} 汇总了各层的覆盖范围与可靠性。\texttt{strong} 与 \texttt{anchor} 支持高精度使用。\texttt{propagated} 中的 $caller\_taint$ 支持覆盖优先的使用。\texttt{unresolved} 层记录覆盖边界。
+  
+  \begin{table}[H]
+  \centering
+  \caption{带证据参考上 Joern 参考与弱标签的一致率。区间为 Wilson 95\% 置信区间。}
+  \label{tab:strata}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \fitwidth{%
+  \begin{tabular}{lrrr}
+  \toprule
+  来源层级 & $n$ & 一致率 & 95\% CI \\
+  \midrule
+  strong & 356 & 0.899 & $[0.863,0.926]$ \\
+  anchor & 47 & 0.957 & $[0.858,0.988]$ \\
+  propagated & 21 & 0.857 & $[0.654,0.950]$ \\
+  \midrule
+  带证据合计 & 424 & 0.903 & $[0.871,0.928]$ \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \begin{table}[H]
+  \centering
+  \caption{证据层级的覆盖范围与可靠性。每个层级由其证据来源相匹配的校验程序度量。}
+  \label{tab:layeruse}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \fitwidth{%
+  \begin{tabular}{llll}
+  \toprule
+  层级 & 角色 & 可靠性 & 用途 \\
+  \midrule
+  strong & 基础 & 静态 0.899 & 高精度 \\
+  anchor & 基础 & 静态 0.957 & 高精度 \\
+  prop.\ caller\_taint & 增益 362 & 盲测 0.447/0.708 & 覆盖优先 \\
+  unresolved & 边界 & 无证据主张 & 不主张可靠性 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \subsection{RQ4. 构建因素与鲁棒性}\label{sec:rq4}
+  
+  本节分三部分。证据层消融在共同测试集（早期 Full 构建 9,307 行；主实验 Extended 为 9,031 行）上说明各层如何改变覆盖与排序；传播分析随后隔离方向、深度与衰减，并测量下游指标；鲁棒性部分在修正后的 Extended 标签协议下重跑种子、标签噪声与数据规模。
+  
+  \textbf{证据层贡献。} 表~\ref{tab:layercurve} 报告累积证据层实验。训练行从 19,546 增至 31,721，正例从 8,918 增至 14,715。\texttt{anchor} 层新增 10,814 行，使 AUC 在 CodeBERTa 上从 0.6152 升至 0.6261，在 GraphCodeBERT 上从 0.6204 升至 0.6372。\texttt{propagated} 层新增 515 行，AUC 变化为 $+0.0032$ 与 $-0.0074$；\texttt{unresolved} 层新增 846 行，变化为 $+0.0006$ 与 $+0.0017$。由此得到三点：第一，传播层扩大了候选覆盖；第二，其 AUC 变化在不同模型间方向不一致；第三，传播没有带来一致的总体检测性能提升。因此该层是面向覆盖的机制，我们不作等效性断言。
+  
+  \begin{table}[H]
+  \centering
+  \caption{主协议下的累积证据层实验。各列依次加入 \texttt{strong}、\texttt{anchor}、\texttt{propagated} 和 \texttt{unresolved} 层；测试集：早期 Full 构建 9,307 行（2-epoch 辅助协议；主实验 Extended 为 9,031 行）。Full 列将 582 个 $\mathrm{Unknown}$ 候选强制归入正样本（消融；默认标签集为 Extended）。}
+  \label{tab:layercurve}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \fitwidth{%
+  \begin{tabular}{lrrrr}
+  \toprule
+   & S & S+A & S+A+P & Full（Unknown 强制） \\
+  \midrule
+  训练行数 & 19,546 & 30,360 & 30,875 & 31,721 \\
+  正例比例 & 45.6\% & 46.3\% & 46.4\% & 46.4\% \\
+  \midrule
+  CodeBERTa AUC & 0.6152 & 0.6261 & 0.6293 & \textbf{0.6299} \\
+  CodeBERTa F1@0.5 & 0.5508 & 0.5882 & 0.4677 & 0.4646 \\
+  GraphCodeBERT AUC & 0.6204 & \textbf{0.6372} & 0.6298 & 0.6315 \\
+  GraphCodeBERT F1@0.5 & 0.5109 & 0.5762 & 0.4952 & 0.4935 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \textbf{跨过程传播的敏感性与下游影响。} 表~\ref{tab:propsens} 在默认衰减 $\alpha{=}0.6$ 下改变方向与跳数，固定负例、验证集与测试集；附录表~\ref{tab:propsweep} 报告 $\alpha$ 扫描。相应运行中，每种受限配置相对默认 Two-hop 臂的 AUC 变化不超过 0.012，且多数配置在两个模型间符号不同，因此没有配置带来一致的排序增益。候选级上，$caller\_taint$（$n{=}226$）的严格/宽松关联率为 0.447/0.708，$callee\_trust$（$n{=}158$）为 0.120/0.361；第 1 跳为 0.332/0.594，第 2 跳为 0.000/0.091。这些比率使用第~\ref{sec:rq3} 节的严格与宽松判定标准，并非精确率。表~\ref{tab:propmetric} 用四项指标比较传播关闭与开启。加入传播层增加 515 条训练行，AUC 在 CodeBERTa 上变化 $-0.0004$、在 GraphCodeBERT 上变化 $+0.0112$，PR-AUC 同向变化；固定 0.5 工作点下的 F1 与 MCC 也方向不一致。传播因此扩大了漏洞函数集合并保留调用路径来源，而总体检测指标只有边际变化。
+  
+  \begin{table}[H]
+  \centering
+  \caption{早期 Full 构建测试集（9,307 行；辅助协议，主实验 Extended 为 9,031 行）上、统一 2-epoch 辅助协议下的传播配置敏感性。新增候选为进入训练的传播正例；负例、验证集与测试集固定。双向两跳为默认配置。}
+  \label{tab:propsens}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \fitwidth{%
+  \begin{tabular}{llccc}
+  \toprule
+  配置 & 方向 & 最大跳数 & $\alpha$ & 新增候选 \\
+  \midrule
+  无传播 & --- & 0 & --- & 0 \\
+  仅调用者 & $caller\_taint$ & 2 & 0.6 & 148 \\
+  仅被调用者 & $callee\_trust$ & 2 & 0.6 & 115 \\
+  双向 & Both & 2 & 0.6 & 263 \\
+  单跳 & Both & 1 & 0.6 & 243 \\
+  两跳（默认） & Both & 2 & 0.6 & 263 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \begin{table}[H]
+  \centering
+  \caption{早期 Full 构建测试集（9,307 行；辅助协议，主实验 Extended 为 9,031 行）上、统一 2-epoch 辅助协议下的多指标传播 On/Off 对比。Off 为 Strict（S+A），On 为 Extended（S+A+P）。AUC 与 PR-AUC 与阈值无关；F1 与 MCC 使用固定工作点 0.5。$\Delta$ 为 On$-$Off。}
+  \label{tab:propmetric}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \fitwidth{%
+  \begin{tabular}{llrrrrrrrr}
+  \toprule
+  模型 & 设置 & AUC & $\Delta$AUC & F1 & $\Delta$F1 & PR-AUC & $\Delta$PR-AUC & MCC & $\Delta$MCC \\
+  \midrule
+  \multirow{2}{*}{CodeBERTa}
+   & Off & 0.6336 & --- & 0.5100 & --- & 0.5980 & --- & 0.1960 & --- \\
+   & On & 0.6332 & $-0.0004$ & 0.5052 & $-0.0048$ & 0.5952 & $-0.0028$ & 0.1935 & $-0.0025$ \\
+  \midrule
+  \multirow{2}{*}{GraphCodeBERT}
+   & Off & 0.6288 & --- & 0.5589 & --- & 0.5892 & --- & 0.1824 & --- \\
+   & On & 0.6400 & $+0.0112$ & 0.5276 & $-0.0312$ & 0.5988 & $+0.0097$ & 0.2006 & $+0.0182$ \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \textbf{修正标签协议下的鲁棒性。} 表~\ref{tab:robust32k} 报告 Extended 构建（训练 30,875 行、测试 9,031 行）上的种子、标签噪声与数据规模实验。三种子均值为 CodeBERTa $0.6255\pm0.0039$、GraphCodeBERT $0.6377\pm0.0079$，后续变化以该种子带为参照。翻转 5\% 与 10\% 训练标签时，CodeBERTa 为 0.6287 与 0.6254，GraphCodeBERT 为 0.6370 与 0.6244，相对干净基线 0.6316 与 0.6424 变化很小且方向不一致，因此我们只声称在所评估比例下没有一致崩溃。下采样到 8k 与 16k 时，CodeBERTa 为 0.6124 与 0.6207，GraphCodeBERT 为 0.6178 与 0.6304，规模趋势单调但 16k 到 32k 的增益很小。噪声与规模组各只训练一次，因此为描述性结果而非显著性检验。
+  
+  \begin{table}[H]
+  \centering
+  \caption{修正标签协议（Extended）下的鲁棒性（训练 30,875 行、测试 9,031 行）。AUC 与 $\Delta$AUC 相对于种子 42 的干净重跑。}
+  \label{tab:robust32k}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llrr}
+  \toprule
+  模型 & 设置 & AUC & $\Delta$ \\
+  \midrule
+  \multirow{7}{*}{CodeBERTa}
+   & 主实验，种子 42 & 0.6316 & -- \\
+   & 种子 43 & 0.6210 & $-0.0106$ \\
+   & 种子 44 & 0.6238 & $-0.0078$ \\
+   & 翻转 5\% & 0.6287 & $-0.0029$ \\
+   & 翻转 10\% & 0.6254 & $-0.0062$ \\
+   & 8k 行 & 0.6124 & $-0.0192$ \\
+   & 16k 行 & 0.6207 & $-0.0109$ \\
+  \midrule
+  \multirow{7}{*}{GraphCodeBERT}
+   & 主实验，种子 42 & 0.6424 & -- \\
+   & 种子 43 & 0.6266 & $-0.0158$ \\
+   & 种子 44 & 0.6442 & $+0.0018$ \\
+   & 翻转 5\% & 0.6370 & $-0.0054$ \\
+   & 翻转 10\% & 0.6244 & $-0.0180$ \\
+   & 8k 行 & 0.6178 & $-0.0246$ \\
+   & 16k 行 & 0.6304 & $-0.0120$ \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+  
+  \section{讨论}\label{sec:discussion}
+  
+  \textbf{证据可追溯性。} VulDS 把标签从一种主张变成可审计的对象。\texttt{strong} 层与独立静态参考的一致率为 0.899 $[0.863,0.926]$，\texttt{anchor} 与 \texttt{propagated} 一致但依赖较小的参考集（$n{=}47$ 和 $21$），而 \texttt{unresolved} 层记录仍处于证据边界之外的候选。发布的记录让用户能够检查每个标签背后的提交、补丁、受影响的代码行和理由。各层级还支持视图切换。Extended（\texttt{strong}、\texttt{anchor} 与 \texttt{propagated}）为默认，Strict 包含 \texttt{strong} 与 \texttt{anchor} 候选，Full 将 582 个 $\mathrm{Unknown}$ 候选强制归入正样本以作消融。这一设计让用户无需重建数据集即可选择精度-覆盖的权衡。
+  
+  \textbf{评估边界。} 重复移除与时间划分改变了对检测分数的解读。Big-Vul 有 76.2\% 的不同测试函数与其自身训练划分共享，其自测 AUC 为 0.915。在边界被清洗后，其跨目标平均 AUC 为 0.578。VulDS 在其自身测试集上达到 0.627，跨数据集为 0.587，VulDS-CCPP 达到 0.606 和 0.563。因此，$8\times8$ 矩阵给出了跨数据集检测的现实图景：强的数据集内分数不一定能够迁移。
+  
+  \textbf{对基准设计的启示。} 结果表明，标签证据与边界审计是互补的。没有边界的证据会通过重复抬高分数，而没有证据的边界使标签缺乏解释。VulDS 同时报告两者。发布的证据记录还支持人工审查，人工审查可以在不重建数据集的情况下被纳入。该构建流水线独立于具体数据集，同样的边界检查可以施加于其他漏洞集合。
+  
+  \section{结论}\label{sec:conclusion}
+  
+  我们提出了 VulDS，一个七语言漏洞数据集，它为标签审查记录证据，沿调用关系回溯相关候选，并按修复提交时间把训练与评估数据分开。VulDS 包含 21,533 个库级候选，其中 20,538 个 Extended 正例进入一个包含 44,275 条检测行的基准。其四个证据层级支持标签检查与视图选择。Joern 静态分析与一次独立的盲测语言模型审查确认，带证据的层级与观察同一份代码的第二种视角一致。重复移除与时间顺序划分使评估与更晚的代码绑定，跨数据集去重使数据集之间的比较处于共同边界之下。在八个数据集上用五个预训练代码模型进行的实验显示，VulDS 测试集上的平均 AUC 为 0.627，其他数据集上为 0.587。结果表明，跨数据集检测仍显著难于数据集内检测，而经过审计的边界对于贴近真实的评估是必要的。跨过程传播扩大了与漏洞相关的函数集合并保留调用路径来源，但对下游检测指标的改变有限；因此它被定位为面向覆盖、可审计的构建机制，而不是提升性能的手段。
+  
+  \section*{数据可用性}
+  数据集、构建流水线与评估脚本可在匿名评审仓库中获取。
+  
+  \bibliographystyle{ACM-Reference-Format}
+  % 与原稿共用预构建的 BibTeX 输出（main.bbl）；如无该文件，可用
+  % \bibliography{main} 重新生成。
+  \input{main.bbl}
+  
+  \clearpage
+  \appendix
+  \onecolumn
+  \section{补充结果与审计细节}\label{sec:appendix}
+  
+  \subsection{完整 F1 矩阵}\label{sec:fullmetrics}
+  
+  表~\ref{tab:crossF1} 报告了表~\ref{tab:crossAUC} 协议下的 $8\times8$ 跨数据集 F1 矩阵。
+  
+  \begin{table}[H]
+  \centering
+  \caption{五个模型在冻结阈值下平均的八乘八跨数据集 F1 矩阵。对角线为自测。}
+  \label{tab:crossF1}
+  \small
+  \fitwidth{%
+  \begin{tabular}{lrrrrrrrr}
+  \toprule
+  训练$\backslash$目标 & BigV & Dev & Rev & Prim & VulDS & V-CPP & Titan & ICV \\
+  \midrule
+  Big-Vul & \textbf{.621} & .083 & .124 & .097 & .101 & .108 & .117 & .104 \\
+  Devign & .075 & \textbf{.651} & .186 & .059 & .619 & .585 & .615 & .495 \\
+  Reveal & .064 & .164 & \textbf{.405} & .122 & .072 & .090 & .105 & .132 \\
+  PrimeVul & .407 & .174 & .160 & \textbf{.222} & .098 & .172 & .127 & .171 \\
+  VulDS & .081 & .589 & .203 & .073 & \textbf{.629} & .624 & .602 & .482 \\
+  VulDS-CCPP & .075 & .600 & .183 & .062 & .626 & \textbf{.621} & .612 & .494 \\
+  TitanVul & .071 & .624 & .174 & .056 & .620 & .587 & \textbf{.620} & .500 \\
+  ICVul & .075 & .578 & .172 & .055 & .609 & .534 & .611 & \textbf{.513} \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \textbf{衰减参数敏感性。} 我们在压力测试阈值 0.4 下，在 158 个携带衰减置信度的 $callee\_trust$ 候选上测量衰减参数；主 Extended 构建不做截断。对于任何 $\alpha\ge0.6$，唯一差异是是否保留 22 个第 2 跳候选（占正例的 0.1\%），因此默认值是保守选择而非调优值（表~\ref{tab:propsweep}）。
+  
+  \begin{table}[H]
+  \centering
+  \caption{压力测试阈值 0.4 下，158 个 $callee\_trust$ 候选上的衰减参数（$\alpha$）敏感性。Plausible rate 为保留候选中其引入变量被检查或使用的比例；它不是第~\ref{sec:rq3} 节的关联率。}
+  \label{tab:propsweep}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \fitwidth{%
+  \begin{tabular}{lrrr}
+  \toprule
+  $\alpha$（衰减） & 保留数 / 158 & 保留比例 & Plausible rate \\
+  \midrule
+  0.3 & 0 & 0.0\% & --- \\
+  0.6 & 136 & 86.1\% & 0.824 \\
+  0.8 & 158 & 100.0\% & 0.829 \\
+  0.95 & 158 & 100.0\% & 0.829 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \subsection{规模与语言控制}\label{sec:matched}
+  
+  表~\ref{tab:match} 报告了 10k 实验组与原生检查点的比较。10k 实验组在 10,000 条检测行上训练七个 epoch，这给出 2,191 次优化器更新，与 31,721 行的 VulDS 实验组在两个 epoch 下的 1,984 次更新相当。
+  
+  \begin{table}[H]
+  \centering
+  \caption{规模与语言匹配的迁移。10k 实验组在 10,000 条检测行上训练七个 epoch；原生实验组为 2 个 epoch 的辅助检查点。条目为在 VulDS 测试集、C/C++ 测试集以及各来源自身测试集上的 AUC。}
+  \label{tab:match}
+  \small
+  \fitwidth{%
+  \begin{tabular}{lrcccccc}
+  \toprule
+  \multirow{2}{*}{训练来源} & \multirow{2}{*}{$n_{\text{train}}$} & \multicolumn{3}{c}{CodeBERTa} & \multicolumn{3}{c}{GraphCodeBERT} \\
+  \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+   & & VulDS & C/C++ & own & VulDS & C/C++ & own \\
+  \midrule
+  VulDS（原生） & 31{,}721 & .6288 & .5816 & --- & .6367 & .6003 & --- \\
+  VulDS（10k） & 10{,}000 & .6056 & .5627 & --- & .6152 & .5782 & --- \\
+  VulDS-CCPP（10k，语言匹配） & 10{,}013 & .5703 & .5713 & --- & .5949 & .5962 & --- \\
+  Big-Vul（原生） & 80{,}000 & .5291 & .5481 & .9810 & .5122 & .5523 & .9703 \\
+  Big-Vul（10k） & 10{,}000 & .5156 & .5388 & .9328 & .4997 & .5305 & .9349 \\
+  PrimeVul（原生） & 80{,}000 & .5612 & .5766 & .8251 & .5668 & .5804 & .8348 \\
+  PrimeVul（10k） & 10{,}000 & .5424 & .5498 & .7834 & .5259 & .5441 & .7940 \\
+  TitanVul（原生） & 60{,}422 & .4633 & .4583 & .5665 & .4606 & .4551 & .5815 \\
+  TitanVul（10k） & 10{,}000 & .4808 & .4906 & .5249 & .4953 & .5054 & .5297 \\
+  \bottomrule
+  \end{tabular}}
+  \end{table}
+  
+  \subsection{实验配置}\label{sec:config}
+  
+  表~\ref{tab:config} 列出了每个实验的数据配置、规模、划分方法和随机种子。
+  
+  \begin{table*}[!t]
+  \centering
+  \caption{各实验的配置。所有行均使用最终构建、跨集防护、序列长度 512 和学习率 $2\times10^{-5}$。训练预算与优化器设置按表中所示不同。}
+  \label{tab:config}
+  \small
+  \fitwidth{%
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}Xrrrl@{}}
+  \toprule
+  实验 & 数据来源 & 训练样本 & 测试样本 & 划分方式 & 随机种子 \\
+  \midrule
+  主评估（RQ1） & Extended 标签 & 30,875 & 9,031 & 时间 70/10/20 & 42 \\
+  证据层累积（辅助，9,307 测试集） & 层级受限子集 & 19,546--31,721 & 9,307 & 时间 70/10/20 & 42 \\
+  规模与语言控制（辅助） & VulDS / VulDS-CCPP / Big-Vul / PrimeVul / TitanVul & 10,000--10,013（10k 组，7 个 epoch） & 9,307 / 1,934 / 自身 & 时间 70/10/20 & 42 \\
+  滚动起点外推 & 最终标签 & 10,724 / 14,978 / 20,104 & 5,127 / 7,637 / 17,822 & 滚动起点 & 42 \\
+  鲁棒性重跑 & Extended 标签 & 30,875（规模变体 8k/16k） & 9,031 & 时间 70/10/20 & 42/43/44 \\
+  \bottomrule
+  \end{tabularx}}
+  \end{table*}
+  
+  \subsection{可复现性}\label{sec:repro}
+  
+  流水线、配置、评估脚本和冻结的数据集均包含在匿名评审仓库中。发布内容包含数据集卡、去重审计示例、冻结阈值协议以及原始 JSON 结果。记录以 JSONL 存储，字段包括样本标识符、函数代码、标签、CVE 标识符、提交哈希、语言、CWE、证据层级、证据行、理由、传播元数据和划分。LLM 记录与 Joern 验证产物一并提供。可复现性依赖于固定种子与冻结阈值协议，其中 $\tau^*$ 在验证集上选定，之后固定用于评估。
+  
+  \end{document}

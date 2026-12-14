@@ -1,0 +1,31 @@
+{
+ "description": "Semantic near-duplicate audit with VulDS as the reference, as reported in Table 27.",
+ "reference": "VulDS",
+ "measure": "sample-level near-duplicate count",
+ "similarity": {
+  "literal": "whitespace-stripped SHA1 exact match",
+  "weak": "identifier-normalized token n-gram Jaccard",
+  "struct": "control-flow-skeleton token n-gram Jaccard"
+ },
+ "thresholds": [0.9, 0.8],
+ "datasets": {
+  "Big-Vul": {"literal": 401, "weak_0.9": 2609, "weak_0.8": 3744, "struct_0.9": 3012, "struct_0.8": 3983},
+  "Devign": {"literal": 0, "weak_0.9": 87, "weak_0.8": 132, "struct_0.9": 75, "struct_0.8": 140},
+  "ICVul": {"literal": 21, "weak_0.9": 1086, "weak_0.8": 1407, "struct_0.9": 994, "struct_0.8": 1348},
+  "PrimeVul": {"literal": 947, "weak_0.9": 4536, "weak_0.8": 6581, "struct_0.9": 4681, "struct_0.8": 6448},
+  "Reveal": {"literal": 13, "weak_0.9": 116, "weak_0.8": 186, "struct_0.9": 112, "struct_0.8": 179},
+  "TitanVul": {"literal": 1135, "weak_0.9": 2778, "weak_0.8": 3560, "struct_0.9": 2699, "struct_0.8": 3489}
+ },
+ "totals": {
+  "literal": 2517,
+  "weak_0.9": 11212,
+  "weak_0.8": 15610,
+  "struct_0.9": 11573,
+  "struct_0.8": 15587
+ },
+ "excluded": {
+  "VulDS-CCPP": "internal C/C++ subset of VulDS; not counted as an external dataset"
+ },
+ "source": "VulDS_en.tex Table 27 (frozen audit values)",
+ "note": "The per-dataset MinHash audit script was not archived with the results. These are the frozen audit values used in the manuscript; they were not re-estimated after the dedup8 guard."
+}

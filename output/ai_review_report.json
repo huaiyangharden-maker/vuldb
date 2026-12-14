@@ -1,0 +1,111 @@
+{
+  "review_model": "deepseek-v4-pro",
+  "n_comparable": 662,
+  "n_reviewed": 662,
+  "n_prelabel_subset": 138,
+  "review_coverage": 1.0,
+  "three_way_agree_n": 441,
+  "three_way_agree_rate": 0.6662,
+  "pairs": [
+    {
+      "pair": "review vs static",
+      "n": 662,
+      "agreement_rate": 0.7326,
+      "agreement_ci95": [
+        0.6964,
+        0.7644
+      ],
+      "cohen_kappa": 0.145,
+      "kappa_ci95": [
+        0.0772,
+        0.2113
+      ],
+      "confusion": {
+        "review_T_static_T": 458,
+        "review_T_static_F": 15,
+        "review_F_static_T": 162,
+        "review_F_static_F": 27
+      }
+    },
+    {
+      "pair": "review vs pipeline",
+      "n": 662,
+      "agreement_rate": 0.7341,
+      "agreement_ci95": [
+        0.6979,
+        0.7659
+      ],
+      "cohen_kappa": 0.2164,
+      "kappa_ci95": [
+        0.1379,
+        0.2918
+      ],
+      "confusion": {
+        "review_T_pipeline_T": 438,
+        "review_T_pipeline_F": 35,
+        "review_F_pipeline_T": 141,
+        "review_F_pipeline_F": 48
+      }
+    },
+    {
+      "pair": "review vs prelabel",
+      "n": 138,
+      "agreement_rate": 0.8913,
+      "agreement_ci95": [
+        0.8333,
+        0.9348
+      ],
+      "cohen_kappa": 0.6294,
+      "kappa_ci95": [
+        0.4404,
+        0.784
+      ],
+      "confusion": {
+        "review_T_prelabel_T": 106,
+        "review_T_prelabel_F": 4,
+        "review_F_prelabel_T": 11,
+        "review_F_prelabel_F": 17
+      }
+    },
+    {
+      "pair": "prelabel vs static",
+      "n": 138,
+      "agreement_rate": 0.8696,
+      "agreement_ci95": [
+        0.8116,
+        0.9203
+      ],
+      "cohen_kappa": 0.4517,
+      "kappa_ci95": [
+        0.2148,
+        0.6603
+      ],
+      "confusion": {
+        "prelabel_T_static_T": 110,
+        "prelabel_T_static_F": 7,
+        "prelabel_F_static_T": 11,
+        "prelabel_F_static_F": 10
+      }
+    },
+    {
+      "pair": "pipeline vs static",
+      "n": 662,
+      "agreement_rate": 0.8656,
+      "agreement_ci95": [
+        0.8384,
+        0.8912
+      ],
+      "cohen_kappa": 0.2225,
+      "kappa_ci95": [
+        0.1175,
+        0.3301
+      ],
+      "confusion": {
+        "pipeline_T_static_T": 555,
+        "pipeline_T_static_F": 24,
+        "pipeline_F_static_T": 65,
+        "pipeline_F_static_F": 18
+      }
+    }
+  ]
+}

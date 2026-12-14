@@ -1,0 +1,90 @@
+{
+  "review_model": "deepseek-v4-pro",
+  "n_propagated": 384,
+  "n_verified": 384,
+  "overall": {
+    "n": 384,
+    "related": 120,
+    "plausible": 97,
+    "unrelated": 167,
+    "precision_strict": 0.3125,
+    "precision_strict_ci95": [
+      0.2682,
+      0.3605
+    ],
+    "precision_include_plausible": 0.5651,
+    "precision_include_ci95": [
+      0.5151,
+      0.6138
+    ]
+  },
+  "by_hop": {
+    "1": {
+      "n": 362,
+      "related": 120,
+      "plausible": 95,
+      "unrelated": 147,
+      "precision_strict": 0.3315,
+      "precision_strict_ci95": [
+        0.285,
+        0.3815
+      ],
+      "precision_include_plausible": 0.5939,
+      "precision_include_ci95": [
+        0.5426,
+        0.6433
+      ]
+    },
+    "2": {
+      "n": 22,
+      "related": 0,
+      "plausible": 2,
+      "unrelated": 20,
+      "precision_strict": 0.0,
+      "precision_strict_ci95": [
+        0.0,
+        0.1487
+      ],
+      "precision_include_plausible": 0.0909,
+      "precision_include_ci95": [
+        0.0253,
+        0.2782
+      ]
+    }
+  },
+  "by_kind": {
+    "callee_trust": {
+      "n": 158,
+      "related": 19,
+      "plausible": 38,
+      "unrelated": 101,
+      "precision_strict": 0.1203,
+      "precision_strict_ci95": [
+        0.0784,
+        0.1802
+      ],
+      "precision_include_plausible": 0.3608,
+      "precision_include_ci95": [
+        0.29,
+        0.4381
+      ]
+    },
+    "caller_taint": {
+      "n": 226,
+      "related": 101,
+      "plausible": 59,
+      "unrelated": 66,
+      "precision_strict": 0.4469,
+      "precision_strict_ci95": [
+        0.3835,
+        0.5121
+      ],
+      "precision_include_plausible": 0.708,
+      "precision_include_ci95": [
+        0.6456,
+        0.7634
+      ]
+    }
+  },
+  "note": "独立 AI 核验(盲化对抗式, 与标注模型不同源); 非人工真值。"
+}

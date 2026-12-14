@@ -1,0 +1,834 @@
+% !TEX program = pdflatex
+% !BIB program = bibtex
+% ============================================================================
+% VulDS: An Evidence-Traceable Vulnerability Dataset
+%       with an Audited Evaluation Boundary
+% ACM FSE 2027 format (acmart)
+% ============================================================================
+\documentclass[sigconf,review,anonymous]{acmart}
+
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\acmConference[FSE '27]{Proceedings of the 35th ACM International Conference on the Foundations of Software Engineering}{July 2027}{TBD}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{float}
+\usepackage{flafter}
+\usepackage{adjustbox}
+\usepackage{tabularx}
+\usepackage{pifont}
+\newcommand{\fitwidth}[1]{\adjustbox{max width=\linewidth}{#1}}
+\newcommand{\cmark}{\textcolor{green!55!black}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{red!75!black}{\ding{55}}}
+% Visible placeholder for the anonymized artifact URL. Replace the argument
+% before submission; it is intentionally rendered in red so that it cannot be
+% submitted unnoticed.
+\newcommand{\artifacturl}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.9}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{4.5pt}
+\setcounter{secnumdepth}{2}
+\graphicspath{{figures/}}
+
+\title{VulDS: An Evidence-Traceable Vulnerability Dataset with an Audited Evaluation Boundary}
+\author{Anonymous Author(s)}
+\affiliation{\institution{Paper under review}}
+
+\begin{document}
+
+\begin{abstract}
+Function-level vulnerability detection depends on labeled code that supports inspection and on an evaluation boundary that keeps training and test code separate. Many existing datasets label every function changed by a security fix as vulnerable and release little evidence for that decision. Similar functions can also appear in both training and evaluation splits, which inflates detection scores. We present VulDS, a seven-language vulnerability dataset that records evidence for every labeled positive and evaluates detectors on later commits and unseen datasets. Each candidate is linked to its source commit, patch, affected code lines, and labeling rationale. Candidates are stratified into strong, anchor, propagated, and unresolved tiers according to the evidence that supports them. VulDS further follows caller and callee relations to recover related candidates and records the propagation direction, hop count, and path. Labels are checked against a Joern static reference and an independent blinded language-model review. The data are deduplicated within and across datasets and split by fix-commit time, so the test set contains only commits later than the training data. We evaluate VulDS with five pretrained code models on eight datasets and 320 model-target combinations. VulDS achieves a mean AUC of 0.627 on its own test set and 0.587 on the other datasets, and 0.579 once same-origin pairs are excluded. The resulting benchmark supports evidence-aware training, label review, and realistic cross-dataset evaluation.
+\end{abstract}
+
+\keywords{vulnerability detection, label evidence, dataset construction, deduplication, temporal splitting, cross-dataset evaluation}
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002978.10003029.10011703</concept_id>
+       <concept_desc>Security and privacy~Software security engineering</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10011007.10011074.10011099.10011102</concept_id>
+       <concept_desc>Software and its engineering~Software testing and debugging</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010257</concept_id>
+       <concept_desc>Computing methodologies~Machine learning</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Security and privacy~Software security engineering}
+\ccsdesc[300]{Software and its engineering~Software testing and debugging}
+\ccsdesc[300]{Computing methodologies~Machine learning}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Software vulnerability detection plays a key role in secure software development, particularly for widely used languages such as C, C++, Java, and Python. Detecting vulnerabilities in source code requires understanding individual statements and the dependencies between them. For example, when an input-derived index propagates to an array access along a path that lacks an adequate bounds check, an out-of-bounds read or write may occur. Learning-based detectors approach this task by associating code patterns with vulnerable or non-vulnerable labels, and recent systems build on pretrained code models such as CodeBERT~\cite{codebert} and GraphCodeBERT~\cite{graphcodebert}. The behavior of these models depends on the labeled code used for training and on the data used for evaluation, because the labels determine which evidence a model can learn and the evaluation data determine whether a reported score reflects detection on new code.
+
+Existing vulnerability datasets can be broadly grouped into two categories. The first mines security fixes from version histories. Big-Vul~\cite{bigvul} extracted C/C++ function pairs from CVE-linked commits, Devign~\cite{devign} added manual annotation and program-structure graphs, and CVEfixes~\cite{cvefixes}, VulData~\cite{vuldata}, D2A~\cite{d2a}, and CrossVul~\cite{crossvul} collected fix commits with symptom, differential, or cross-language evidence. The second category refines scale and label quality. PrimeVul~\cite{primevul} introduced a stricter benchmark, while MegaVul~\cite{megavul}, VulBench~\cite{vulbench}, ICVul~\cite{icvul}, and TitanVul~\cite{titanvul} enlarged language coverage and temporal range. Detection methods built on these collections span sequence models~\cite{vuldeepecker,sysevr}, graph-based detectors~\cite{ivdetect,deepwukong}, and pretrained code models~\cite{vulberta,linevul}. Despite these advances, two difficulties remain. Public releases often record only a binary label, so a user cannot inspect the patch, the affected lines, or the analysis behind the decision. Similar functions can also appear on both sides of a split, and this overlap inflates reported scores and changes conclusions across datasets.
+
+Addressing these difficulties involves two closely related challenges. \textbf{\emph{Firstly}}, every labeled positive must be traceable to inspectable evidence. A security fix may modify a caller while the defect lies in a callee, or it may change a function only to support the fix, so treating every modified function as vulnerable introduces imprecision. The patch identifies changed lines, but the affected function, its call context, and the root cause can extend beyond those lines. Manual review can resolve these cases, yet it is expensive at the scale of a multi-language corpus. Language models can examine code and patches, but their judgments require grounding and an independent check, and a single model that assigns and validates labels risks circular evaluation. Evidence selection must therefore connect each label to its source commit, patch, affected lines, and analysis, and it must distinguish labels supported by direct evidence from those that remain uncertain. Thus, the first challenge is \textbf{\emph{constructing vulnerability labels that remain traceable to their source commits, patches, and affected code lines, and that can be stratified by the strength of their supporting evidence.}}
+
+\textbf{\emph{Secondly}}, the evaluation boundary must keep training and test code separate. Duplicates and near-duplicates are common in vulnerability corpora, because the same function can be copied across projects or revised by several fixes. When similar functions appear on both sides of a split, a model can achieve a high score by recalling training examples rather than by detecting the defect. Splitting by commit requires further care, since functions changed by one fix share context and must not cross the boundary. Comparisons across datasets add another source of overlap, because a function from one collection may appear in the training split of another. Studies of cross-dataset evaluation~\cite{crossdataset} and data contamination~\cite{contamination} show that such overlap is widespread. MinHash and LSH~\cite{minhash} can identify similar functions, and PrimeVul~\cite{primevul} combines duplicate removal with chronological splitting. The boundary must therefore combine duplicate removal, commit-atomic temporal splitting, and a deterministic rule that removes overlap between training and evaluation code across datasets. Accordingly, the second challenge is \textbf{\emph{building an audited evaluation boundary that removes duplicate and near-duplicate code, respects fix-commit order, and supports comparison across datasets under a common rule.}}
+
+To address these challenges, we propose \textbf{VulDS}, a seven-language vulnerability dataset with an audited evaluation boundary. Specifically, we collect CVE-linked fix commits from 2019 to 2026 and record the source commit, patch, affected code lines, and labeling rationale for every candidate. We stratify positives into four evidence tiers named \texttt{strong}, \texttt{anchor}, \texttt{propagated}, and \texttt{unresolved}. We follow caller and callee relations for at most two hops to recover related candidates, and each recovered candidate records its seed, direction, hop count, and path. Labels are checked against a Joern static reference and an independent blinded language-model review, which measures whether the labels are consistent under two views of the same code. We remove exact and near-duplicate functions, group commits into atomic units, order the units by fix-commit date, and apply a deterministic cross-dataset guard. Together, these procedures produce 21,533 library-level positive candidates, of which 20,538 enter a benchmark of 44,275 detection rows. We evaluate VulDS with five pretrained code models on eight datasets and obtain a mean AUC of 0.627 on the VulDS test set and 0.587 on the other datasets, which shows that cross-dataset detection remains substantially harder than in-dataset detection.
+
+The main contributions of this work are summarized as follows.
+\begin{itemize}
+\item We propose VulDS, a seven-language vulnerability dataset of 21,533 library-level positive functions, of which 20,538 enter a benchmark of 44,275 detection rows. Every evidence-bearing positive carries its source commit, patch, affected lines, and labeling rationale, and the four evidence tiers let users select a view that matches their tolerance for missing evidence.
+\item We introduce a bounded inter-procedural propagation procedure that recovers candidates related to the patched function. Each recovered candidate records its seed, direction, hop count, and path, so the relation between the candidate and the fix can be inspected.
+\item We build an audited evaluation boundary with duplicate removal, commit-atomic temporal splitting, and deterministic cross-dataset deduplication. The boundary is applied during construction and is released with the data, so comparisons across datasets rest on a common rule.
+\item We evaluate VulDS with five pretrained code models on eight datasets and obtain a mean AUC of 0.627 on its own test set and 0.587 on the other datasets. Ablations show that the construction mechanisms expand coverage and improve auditability while preserving detection ranking.
+\end{itemize}
+
+\section{Related Work}\label{sec:related}
+
+\subsection{Vulnerability Detection Datasets}\label{sec:related_datasets}
+
+Early learning-based vulnerability detectors learned patterns from code sequences and vulnerability-related slices, as surveyed by Lin et al.~\cite{vulnsurvey}. VulDeePecker~\cite{vuldeepecker} and SySeVR~\cite{sysevr} established the usefulness of these representations for function-level analysis. Big-Vul~\cite{bigvul} then extracted C/C++ function pairs from CVE-linked commits, and Devign~\cite{devign} added manual annotation and program-structure graphs. Reveal~\cite{reveal} re-evaluated real-world projects, while CVEfixes~\cite{cvefixes} and VulData~\cite{vuldata} collected fix commits with symptom evidence. D2A~\cite{d2a} and CrossVul~\cite{crossvul} added differential analysis and cross-language commits. LineVul~\cite{linevul} and VulRepair~\cite{vulrepair} provided line-level and repair-oriented data. PrimeVul~\cite{primevul} introduced a stricter benchmark, and MegaVul~\cite{megavul}, VulBench~\cite{vulbench}, and ICVul~\cite{icvul} enlarged scale and temporal coverage. Detection architectures span vulnerability-focused classifiers~\cite{vuldeelocator,vulcnn,vdetector}, graph-based detectors~\cite{ivdetect,deepwukong,devign}, and code language models~\cite{vulberta,linevul}.
+
+These datasets advanced scale, project coverage, and label cleaning, but public releases often take the modified function as the positive and do not expose per-sample evidence fields. A user can see a binary label but cannot inspect the patch, the affected lines, or the analysis behind the decision. VulDS treats the evidence chain as part of the dataset. Each evidence-bearing positive carries the diff, line-level localization, and root-cause analysis, and labels are stratified by source.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison of representative vulnerability datasets. \cmark{} and \xmark{} indicate the presence and absence of each property in the public release, as documented by the dataset authors and re-checked against the released files in April 2026. A \xmark{} therefore means that the artifact does not expose the property, not that the authors never computed it internally.}
+\label{tab:related}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{
+@{}
+>{\raggedright\arraybackslash}p{0.16\textwidth}
+*{7}{>{\centering\arraybackslash}X}
+@{}
+}
+\toprule
+&
+\multicolumn{2}{c}{\textbf{Evidence}} &
+\textbf{Coverage} &
+\multicolumn{3}{c}{\textbf{Evaluation Boundary}} &
+\textbf{Validation} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-4}
+\cmidrule(lr){5-7}
+\cmidrule(lr){8-8}
+\textbf{Dataset} &
+\textbf{\shortstack{Per-sample\\Evidence}} &
+\textbf{\shortstack{Line-level\\Evidence}} &
+\textbf{\shortstack{Inter-procedural\\Coverage}} &
+\textbf{\shortstack{Dedup\\Audit}} &
+\textbf{\shortstack{Temporal\\Split}} &
+\textbf{\shortstack{Cross-set\\Guard}} &
+\textbf{\shortstack{Independent\\Check}} \\
+\midrule
+Big-Vul~\cite{bigvul} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+CVEfixes~\cite{cvefixes} & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+PrimeVul~\cite{primevul} & \xmark & \xmark & \xmark & \cmark & \cmark & \xmark & \xmark \\
+MegaVul~\cite{megavul} & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+ICVul~\cite{icvul} & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\midrule
+\textbf{VulDS (ours)} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Label Evidence and Inter-procedural Coverage}\label{sec:related_labels}
+
+Label quality depends on how a label is acquired and on how far its supporting evidence extends. Labels can come from manual review, static analysis, or model assistance. Manual annotation is precise but expensive, so most large datasets rely on commit mining and automated labeling. Static analysis gives a deterministic reference for guards and taints, but its rules cover a limited set of vulnerability patterns. Recent LLM labeling pipelines add semantic understanding through multi-vote judgments and root-cause analysis~\cite{llmvulnsurvey,safer,llm4vuln}. Such pipelines risk hallucination and circular evaluation when the same model assigns and judges labels.
+
+Coverage raises a related problem. Diff-based collection locates where code changed, not where the root cause lies. A fix may modify a caller while the defect sits in a callee, so the modified function alone can miss the vulnerable operation. Prior work enlarges sources, adds rules for cross-language commits~\cite{crossvul}, or organizes context into knowledge graphs~\cite{vulgraph}. These approaches increase coverage but do not record how a related function was reached. The caller and callee gap therefore remains implicit, and its size is difficult to quantify.
+
+VulDS treats label acquisition and coverage as one evidence chain. An LLM acts as an evidence integrator, and its multi-vote judgments and root-cause analysis are stored with provenance. A Joern CPG reference provides an independent static check, and a separate blinded language-model review provides a second consistency check without access to the assigned labels. This design keeps label construction and label validation on separate paths. For coverage, bounded propagation follows call relations for at most two hops, applies a decay to confidence, and stores the seed, direction, hop count, and path. The propagated tier is a coverage layer, and the unresolved tier records the part of the boundary that propagation cannot resolve.
+
+\subsection{Evaluation Boundary}\label{sec:related_boundary}
+
+Label evidence does not by itself guarantee a clean evaluation. Duplicate code can affect vulnerability detection results. MinHash and LSH~\cite{minhash} identify similar functions, PrimeVul~\cite{primevul} combines duplicate removal with chronological splitting, and studies of cross-dataset evaluation~\cite{crossdataset} and model contamination~\cite{contamination} show the need to check overlap. VulDS performs these checks during construction. It removes exact and near-duplicate functions internally and removes exact matches between training and evaluation code across the compared datasets. The released audit states which relations are guaranteed and which residual forms of similarity are measured. Table~\ref{tab:related} compares VulDS with representative datasets on evidence, coverage, boundary, and validation properties.
+
+\section{Problem Definition and Design Goals}\label{sec:problem}
+
+\subsection{Sample Definition}\label{sec:sample}
+
+Given a function $f$ and its context $c$, a function-level vulnerability detection model outputs $y\in\{0,1\}$. VulDS defines a sample as
+\begin{equation}
+ d_i=(f_i,\,c_i,\,y_i,\,e_i,\,m_i),
+\end{equation}
+where $e_i$ is the evidence that includes vulnerability-related lines, the fix diff, the CVE source, and root-cause analysis. $m_i$ is governance metadata that includes label source, propagation direction and hop, confidence, and split assignment. Both $e_i$ and $m_i$ are released with the dataset. They allow a user to trace a label and to reproduce the split.
+
+\subsection{Design Goals}\label{sec:goals}
+
+VulDS defines quality along three operational goals. The first goal is label auditability. Every evidence-bearing positive can be localized to concrete lines and traced to its fix commit and CVE, and unresolved candidates are retained without an evidence claim. The second goal is modelable coverage. When the root cause lies outside the function touched by the diff, VulDS provides an explicit candidate-recovery mechanism with decayed confidence. The third goal is evaluation reliability. No exact duplicate crosses the audited training-evaluation boundary, no cross-dataset overlap remains under deterministic matching, and the test set follows the training data in time.
+
+\section{VulDS Construction}\label{sec:method}
+
+\subsection{Overall Pipeline}\label{sec:pipeline}
+
+Figure~\ref{fig:pipeline} traces the construction of VulDS from CVE-linked fixes to an audited detection benchmark. Panel A shows how CVE records are linked to fix commits and how denoising and parsing produce function-level diffs. Panel B shows how patch and context evidence assign weak labels, how bounded propagation recovers related candidates through caller and callee relations, and which fields record their provenance. Panel C shows the internal deduplication, commit-atomic temporal split, and cross-set guard that define the benchmark. The implementation caches intermediate results and writes them atomically, so a failed request can be resumed and a missing link is retained as a state rather than silently dropped. Requests that fail are recorded separately and are never treated as negative samples.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\linewidth]{vulds_overview_refined.png}
+\caption{VulDS construction overview. (A) CVE records are linked to fix commits, and patches yield function-level diffs. (B) Evidence assigns weak labels, and bounded propagation records seed, direction, hop, and path. (C) Deduplication, a commit-atomic temporal split, and the cross-set guard exclude the 582 $\mathrm{Unknown}$ candidates from the 21,533 library candidates and retain 20,538 post-guard Extended positives, which form the main benchmark of 44,275 detection rows; the $\mathrm{Unknown}$ candidates remain in the library only and do not enter the benchmark.}
+\Description{Three panels show the construction pipeline. CVE records lead to linked fix commits and function-level diffs. The evidence tiers have 12,865 strong, 7,702 anchor, 384 propagated, and 582 unresolved candidates. The propagation diagram points from the anchor to the caller and callee and lists the seed, direction, variable, hop, and path as provenance fields. The final panel shows internal deduplication, the commit-atomic split, and the cross-set guard.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Evidence Collection}\label{sec:collection}
+
+The data sources are NVD CVE entries from 2019 to 2026 and public fix commits on GitHub that can be linked to them. For each CVE we record the description, CWE, temporal information, and linked commits. We then obtain commit metadata and the changed files. The crawling process is retryable and throttled, and missing or broken links are retained as states. This stage keeps raw evidence and does not assign a final label.
+
+\subsection{Diff Denoising and Function Splitting}\label{sec:denoise}
+
+Fix diffs are filtered to remove modifications without substantive semantics, such as comment-only and whitespace-only changes. tree-sitter parses the code before and after the fix, maps the changes to function ranges, and preserves line-level positions. Lines that exist before the fix and are deleted by the fix are treated as the most direct fix evidence. Diffs whose comment and whitespace ratio exceeds 0.05 are removed, and function splitting requires a real-code ratio of at least 0.3. These filters suppress spurious changes caused by formatting and parsing failures.
+
+\subsection{Evidence-Grounded Weak Labeling}\label{sec:labeling}
+
+Weak labeling has three parts. The first is initial evidence classification. A candidate that requires model-based classification receives $N{=}3$ independent judgments, and at least two judgments form the majority conclusion. The second is root-cause analysis. For candidates with insufficient evidence, the pipeline performs up to eight rounds in which the prompt provides the patch, the context, and the existing evidence and requests root-cause line numbers. The third is source stratification. Labels are assigned to the strong, anchor, propagated, or unresolved tier according to the evidence that supports them.
+
+The four tiers have the following meanings. The \texttt{strong} tier contains a direct hit on a diff-deleted line. The \texttt{anchor} tier contains function-level vulnerability anchors formed from patch and context evidence, including candidates confirmed as security fixes during context examination. The \texttt{propagated} tier is obtained through inter-procedural propagation. The \texttt{unresolved} tier contains candidates whose evidence remains insufficient after context examination. These candidates are assigned the explicit $\mathrm{Unknown}$ label and excluded from default supervised training and binary evaluation; they are retained in the library only.
+
+Stratification is metadata and is not the binary label. The evidence tier records the source of the label. The binary label is determined by the rule in Table~\ref{tab:labelrule}. A candidate is positive if it meets any validated evidence condition. Unresolved candidates receive $\mathrm{Unknown}$ and are never forced into either class. Non-vulnerable or parse-failed samples are excluded. Negatives are same-file functions untouched by the patch.
+
+VulDS exposes three views over one build. Extended contains the strong, anchor, and propagated candidates and is the default positive label set with 20,951 candidates. Full adds the 582 unresolved candidates by forcing them to positive and is used only as an ablation. Strict contains the strong and anchor candidates. The four tiers and the operational negatives are released together, so users can switch views without rebuilding. The final build contains 12,865 strong, 7,702 anchor, 384 propagated, and 582 unresolved candidates, which sum to 21,533. Extended is the only view used for performance comparisons. Full is used only for the cumulative ablation that adds the unresolved tier, and Strict only for the propagation comparison. No number from Full or from the audit snapshot is reported as an Extended result.
+
+\begin{table}[H]
+\centering
+\caption{Label-determination rule. The evidence tier is metadata and is not the binary label.}
+\label{tab:labelrule}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\fitwidth{%
+\begin{tabular}{llll}
+\toprule
+Condition & Label & Tier & In positive set \\
+\midrule
+Diff-deleted line hit & $y=1$ & strong & yes \\
+Function-level anchor & $y=1$ & anchor & yes \\
+Bounded call propagation & $y=1$ & propagated & yes \\
+Insufficient evidence & $\mathrm{Unknown}$ & unresolved & no (library only) \\
+Non-vulnerable or parse failure & excluded & --- & no \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Bounded Inter-procedural Propagation}\label{sec:propagation}
+
+Let $A$ be the set of high-confidence anchors and $G=(V,E)$ a call graph. Starting from $A$, a restricted breadth-first propagation proceeds along $G$ in two directions. The $callee\_trust$ direction examines a callee when a checked variable in an anchor function flows into one of its arguments. The $caller\_taint$ direction examines a caller when the function modified by the patch is called at a site carrying a tainted variable. Confidence decays with the hop count according to
+\begin{equation}
+ q_h=q_0\cdot\alpha^{h},\qquad \alpha=0.6,\quad h_{\max}=2 .
+\end{equation}
+Every propagated sample records its seed, direction, carried variable, hop count, and full path.
+
+$caller\_taint$ is the primary direction. $callee\_trust$ forms a separate candidate layer because its evidence is more indirect. Two-hop candidates are optional, and they contribute 22 of the 384 propagated candidates. Users who prefer a high-precision view can drop them at a cost of 0.1\% of positives. The default Extended view retains them for auditability. The propagated tier contains 384 hop-resolved candidates, which is 1.8\% of 21,533 positives. Among them, 226 are $caller\_taint$ and 158 are $callee\_trust$, and 362 are hop-1 and 22 are hop-2.
+
+Propagation extends coverage beyond the diff. The primary objective of inter-procedural propagation is to extend vulnerability-related function coverage and preserve evidence provenance, rather than to directly optimize downstream detection performance. It recovers candidates with a call or taint relation and expresses evidence distance through decaying confidence. The unresolved tier records the part of the coverage boundary that propagation cannot resolve. Panel B of Figure~\ref{fig:pipeline} shows both traversal directions and the recorded provenance fields.
+
+\subsection{Construction-Time Data Governance}\label{sec:governance}
+
+Data governance has three levels. The first is the internal boundary. Function bodies undergo string-aware comment stripping and whitespace compression, and near-duplicates are identified with MinHash-LSH~\cite{minhash}. The configuration uses token-level 5-gram shingles, 128 permutations, and a Jaccard threshold of 0.70. Identifiers are normalized to \texttt{\$VAR} beforehand, so renamed clones are still detected. The same CVE or commit never crosses splits.
+
+The second level is temporal splitting. The split is commit-atomic, so all functions of one fix commit go to one split. Commit groups are ordered by commit date, and two global cut points placed between commits approximate a 70/10/20 ratio. The upper bound between a commit and CVE disclosure is 365 days. Because cuts are commit-granular, commits sharing a calendar date may fall on either side of a cut. No language- or CWE-stratified sampling is applied. The resulting language and CWE composition is reported in Section~\ref{sec:language}. The measured boundaries are training up to 2026-02-26, validation from 2026-02-26 to 2026-04-20, and test from 2026-04-20 to 2026-08-15. All 4,292 test positive functions in the library, and all 4,135 test positive functions used in the detection benchmark, correspond to 2026 fix commits.
+
+The third level is cross-set deduplication. The key is the SHA1 of the whitespace-stripped function body, computed as the SHA1 of the concatenated code tokens. The matching is language-agnostic, case-sensitive, and uses no AST normalization. We match VulDS against seven comparison sources, namely six external datasets (Big-Vul, Devign, Reveal, PrimeVul, TitanVul, and ICVul) and the VulDS C/C++ subset. The union of all validation and test hashes forms a guard, and any training sample that hits the guard is removed. Each validation set also drops samples that overlap its own test set, so threshold selection never touches test samples. When a released evaluation split of an external dataset contains functions from its own training split, we clean that evaluation split under the same hash rule and report the removals separately. The guard guarantees two relations. Within VulDS, no training function matches a validation or test function. Across datasets, no training function from any audited source matches an evaluation function from any audited target.
+
+VulDS applies both exact and near-duplicate removal internally. External datasets are matched exactly against VulDS and against each other. Section~\ref{sec:rq2} evaluates the removed overlaps.
+
+\section{Dataset Analysis}\label{sec:analysis}
+
+\subsection{Scale and Splitting}\label{sec:scale}
+
+VulDS contains 21,533 vulnerable function candidates in the library. After the cross-set guard and negative pairing, 20,538 Extended positives are used in the detection benchmark. They are partitioned by fix-commit time into 14,319 training, 2,084 validation, and 4,135 test positives. The dataset covers seven languages, namely C, C++, Go, Java, JavaScript, Python, and Rust, and spans 2019 to 2026.
+
+Three counting units are used. Positive vulnerable functions are library-level positives, of which there are 21,533 before the guard and 20,538 in the benchmark. Operational negative functions are same-file untouched functions, of which there are 23,737. Detection rows are positive-negative pairs, of which there are 44,275 in total, split into 30,875 training, 4,369 validation, and 9,031 test rows. A change in a tier count and a change in a row count differ by the paired negatives. For example, the propagated tier contributes 384 library positives, of which 263 fall in training, and these add 515 detection training rows after pairing. Accordingly, all main experiments use the Extended benchmark (20,538 positives; 44,275 detection rows; 9,031 test rows), descriptive language and CWE statistics use the audit snapshot (9,431 test rows), and the 2-epoch auxiliary protocol uses the 9,307-row test set of the earlier Full build.
+
+The construction starts from 42,142 NVD CVE records in scope. Function extraction fails for 16,045 records because no changed function can be recovered. Six further filters remove the rest, namely falling outside the temporal window, 2,350; missing patch metadata, 587; exceeding the size limit, 1,146; failing the time-travel check, 370; formatting-only changes, 280; and test-only code, 96. The label filter rejects 1,989 candidates as non-security, 21 as undecidable, and 18 as low-confidence. Another 5,466 labeling calls failed at the transport level; these were kept as explicit states and re-labeled in a later pass rather than dropped or treated as negatives. Because a record can fail more than one check, these counts do not partition the 42,142 records, and 21,766 candidates survive. Merging removes 13 in-merge duplicates and yields 21,753 candidates. Context examination removes 220 non-security changes and leaves 21,533 library positives. The cross-set guard then removes 413 Extended positives that overlap evaluation code, and the final negative pairing yields 20,538 benchmark positives.
+
+Table~\ref{tab:version} reports the layer composition. Anchor candidates are supported by function-level patch and context evidence, including cases where the fix form differs from a direct deleted-line hit. The unresolved tier completes the library-level candidate set and is released with an explicit $\mathrm{Unknown}$ label.
+
+For each vulnerable function, a negative sample is selected from the same file by choosing a function not touched by the patch. At most two negatives are selected per positive, preferring the function closest in length. The total number of negatives per split is capped at nine times the positives. The actual ratio is about $1{:}1.10$ to $1{:}1.18$ across splits. In the benchmark, training contains 14,319 positives and 16,556 negatives, and test contains 4,135 positives and 4,896 negatives.
+
+\begin{table}[H]
+\centering
+\caption{Library-level composition and benchmark definition. Counts are positive candidates before the cross-set guard (library view, 21,533 positives including 582 $\mathrm{Unknown}$). All main experiments use the post-guard Extended benchmark: after excluding $\mathrm{Unknown}$ and applying the cross-set guard, 20,538 positives (14,319/2,084/4,135 for train/valid/test) and 44,275 detection rows (30,875/4,369/9,031). The Full ablation build, which forces $\mathrm{Unknown}$ to positive, is used only for the ablation column.}
+\label{tab:version}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\fitwidth{%
+\begin{tabular}{lrrl}
+\toprule
+Tier & Count & Share & Note \\
+\midrule
+strong & 12,865 & 59.7\% & Direct diff hit \\
+anchor & 7,702 & 35.8\% & Function level \\
+propagated & 384 & 1.8\% & Hop-1 362, hop-2 22 \\
+unresolved & 582 & 2.7\% & Assigned $\mathrm{Unknown}$; library only \\
+\midrule
+Total (library, pre-guard) & 21,533 & 100\% & Includes 582 $\mathrm{Unknown}$ \\
+Benchmark (post-guard, Extended) & 20,538 & 95.4\% & 14,319/2,084/4,135 positives \\
+Rows (tr/val/test) & 30,875/4,369/9,031 & --- & With negatives \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Language and CWE Distribution}\label{sec:language}
+
+Figure~\ref{fig:lang} shows the language and commit-year distributions. We distinguish three builds. The descriptive audit snapshot has 9,431 test rows and 4,326 positives and is used only for language and CWE composition, not for performance comparisons. The Full ablation build has 9,307 test rows, forces the 582 $\mathrm{Unknown}$ candidates to positive, and is used only for the 2-epoch auxiliary protocol and the ablation columns. The main Extended benchmark has 9,031 test rows and 4,135 positives, excludes $\mathrm{Unknown}$, and applies the final cross-set guard. Unless stated otherwise, all performance numbers in this paper come from the Extended benchmark. A multi-model per-language breakdown is reported in Table~\ref{tab:langmodels} in Section~\ref{sec:rq1}. The \texttt{<other>} class has the largest number of positives (787), followed by CWE-22 (371) and CWE-918 (233), which reflects the presence of atypical or unclassified vulnerabilities; recall on these frequent types is 0.91--0.98. We therefore read overall metrics together with the class distribution.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig5_lang_time.pdf}
+\Description{Two panels report the language composition of the descriptive audit snapshot (9,431 rows) and the commit-atomic split of the Full ablation build (31,721/4,464/9,307 rows). The main Extended benchmark has 9,031 test rows.}
+\caption{Language and temporal distribution. (a) Language composition of the descriptive audit snapshot (9,431 rows; 4,326 positives), used only for composition statistics. (b) Commit-atomic split of the Full ablation build (31,721/4,464/9,307 rows), with cutoffs on 2026-02-26 and 2026-04-20; the main Extended benchmark has 9,031 test rows.}
+\label{fig:lang}
+\end{figure*}
+
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Datasets and Benchmarks}\label{sec:benchmarks}
+
+The unified evaluation uses eight datasets. Four are existing benchmarks, namely Big-Vul~\cite{bigvul}, Devign~\cite{devign}, Reveal~\cite{reveal}, and PrimeVul~\cite{primevul}. VulDS and its C/C++ subset VulDS-CCPP form two sources. TitanVul~\cite{titanvul} and ICVul~\cite{icvul} are recent datasets that we build into unified function-level versions. TitanVul contains 60,422 training samples including 30,148 positives, 3,911 validation samples, and 5,397 test samples. Its samples are grouped by CVE and split by commit-time extrapolation. ICVul contains 6,105 training samples including 1,891 positives, 886 validation samples, and 886 test samples. Together these eight datasets form the $8\times8$ matrix in Section~\ref{sec:rq1}.
+
+Cross-set deduplication is applied to all eight datasets under the same deterministic rule. The training guard removes training samples that match any validation or test sample. Evaluation splits are cleaned of samples that duplicate training data from any source. The audit in Section~\ref{sec:rq2} reports the resulting removals.
+
+\subsection{Models and Metrics}\label{sec:models}
+
+We use five pretrained code models, namely CodeBERT~\cite{codebert}, CodeBERTa~\cite{codeberta}, GraphCodeBERT~\cite{graphcodebert}, PLBART~\cite{plbart}, and CodeT5~\cite{codet5}. Each model is trained separately on each of the eight training sets and evaluated on all eight target sets, which gives 40 models and 320 model-target combinations.
+
+We use AUC and F1 as the primary comparison metrics. AUC is the area under the receiver operating characteristic curve and measures ranking performance across decision thresholds. F1 combines precision and recall at a selected threshold. The evaluation also records PR-AUC, MCC, and balanced accuracy, and the full result files are included with the release. We use AUC as the main ranking metric because the share of functions labeled vulnerable differs across datasets. F1 uses a threshold selected on the model's validation set and then fixed for evaluation. F1 at a threshold of 0.5 is also reported for comparison.
+
+\subsection{Training Protocol}\label{sec:protocol}
+
+The main matrix, the evidence-tier ablation, and the robustness experiments use 6 epochs, batch size 8, gradient accumulation 4, an effective batch size of 32, learning rate $2\times10^{-5}$, maximum sequence length 512, maximum training samples 80,000, and seed 42. The auxiliary arms, which include the rolling-origin experiment, use 2 epochs, batch size 4, gradient accumulation 8, and seeds 42 to 44 where applicable. Every arm shares an identical data pipeline and differs only in the manipulated factor.
+
+Training positive rates differ widely across datasets, so a fixed 0.5 threshold would systematically distort cross-set comparison. Each model selects the F1-maximizing threshold on its own validation set and fixes it for all targets. With CodeBERT, F1 at the selected threshold on VulDS-CCPP is 0.587, compared with 0.036 at a fixed 0.5 threshold. On VulDS, the values are 0.632 and 0.482. For Big-Vul, whose self-test scores are high, the two values are close at 0.795 and 0.770. The selected threshold is therefore necessary for a fair comparison across datasets with different positive rates.
+
+\section{Results and Analysis}\label{sec:results}
+
+We organize the experiments around four research questions. RQ1 asks how the dataset behaves across datasets. RQ2 asks whether the evaluation boundary is clean. RQ3 asks whether the labels are reliable. RQ4 asks which construction factors affect generalization. Each subsection reports the motivation, the experimental design, and the conclusion for one question.
+
+\subsection{RQ1. Cross-Dataset Performance and Transfer Stability}\label{sec:rq1}
+
+Table~\ref{tab:crossAUC} reports the AUC of all five models for each training source and target. The diagonal is the self-test, and $\Delta$ denotes the transfer gap, that is, the mean over the other seven targets minus the self-test. In-domain discrimination varies widely. Big-Vul is the easiest target with a mean self-test AUC of 0.915, whereas TitanVul and VulDS-CCPP are the hardest with 0.568 and 0.606. VulDS reaches 0.627, and the five models span 0.592 to 0.638 on it. Averaged over models, the all-pair cross-target mean is 0.587 for VulDS, 0.563 for VulDS-CCPP, 0.588 for PrimeVul, and 0.578 for Big-Vul. The same-origin-excluded values are reported below. The transfer gap is largest for Big-Vul with $-0.336$ and Reveal with $-0.235$, and smallest for VulDS with $-0.040$ and VulDS-CCPP with $-0.043$.
+
+Re-training the VulDS source with seeds 42, 43, and 44 keeps the five-model per-target means within 0.017 across the eight targets, with a median of 0.006. On the VulDS test set the three means are 0.6268, 0.6199, and 0.6223, a range of 0.0069, while individual models move by up to 0.0135. We therefore compare five-model means against a 0.007 band on the VulDS target and single-model values against a 0.014 band, and we do not interpret smaller differences. Table~\ref{tab:robust32k} is read under the single-model band. These results separate in-dataset discriminability from cross-dataset performance.
+
+\begin{table*}[!t]
+\centering
+\caption{Cross-dataset AUC of all five models. Each block is one model; rows are training sources and columns are targets. The diagonal is the self-test, and $\Delta$ is the transfer gap, defined as the mean over the other seven targets minus the self-test. The VulDS and VulDS-CCPP source rows are re-trained on the Extended label set; the six external rows are unchanged.}
+\label{tab:crossAUC}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Model & Source$\backslash$Target & BigV & Dev & Rev & Prim & VulDS & V-CPP & Titan & ICV & $\Delta$ \\
+\midrule
+\multirow{8}{*}{CodeBERT} & Big-Vul & \textbf{.972} & .535 & .653 & .757 & .518 & .539 & .485 & .526 & $-.399$ \\
+ & Devign & .754 & \textbf{.696} & .572 & .681 & .523 & .520 & .482 & .544 & $-.114$ \\
+ & Reveal & .609 & .517 & \textbf{.800} & .765 & .547 & .549 & .492 & .520 & $-.229$ \\
+ & PrimeVul & .879 & .543 & .665 & \textbf{.834} & .559 & .573 & .462 & .491 & $-.238$ \\
+ & VulDS & .596 & .554 & .647 & .749 & \textbf{.638} & .644 & .481 & .457 & $-.049$ \\
+ & VulDS-CCPP & .579 & .508 & .610 & .700 & .594 & \textbf{.598} & .493 & .493 & $-.030$ \\
+ & TitanVul & .417 & .492 & .468 & .377 & .463 & .464 & \textbf{.594} & .522 & $-.136$ \\
+ & ICVul & .579 & .533 & .557 & .503 & .527 & .509 & .523 & \textbf{.586} & $-.053$ \\
+\midrule
+\multirow{8}{*}{CodeBERTa} & Big-Vul & \textbf{.981} & .528 & .632 & .715 & .529 & .548 & .487 & .477 & $-.422$ \\
+ & Devign & .700 & \textbf{.709} & .380 & .301 & .480 & .469 & .512 & .515 & $-.229$ \\
+ & Reveal & .630 & .514 & \textbf{.829} & .766 & .537 & .556 & .482 & .509 & $-.258$ \\
+ & PrimeVul & .953 & .551 & .661 & \textbf{.825} & .561 & .577 & .463 & .472 & $-.220$ \\
+ & VulDS & .597 & .542 & .652 & .699 & \textbf{.632} & .634 & .484 & .481 & $-.048$ \\
+ & VulDS-CCPP & .502 & .533 & .627 & .644 & .616 & \textbf{.623} & .492 & .479 & $-.067$ \\
+ & TitanVul & .428 & .492 & .454 & .362 & .463 & .458 & \textbf{.567} & .517 & $-.114$ \\
+ & ICVul & .560 & .491 & .546 & .498 & .510 & .505 & .541 & \textbf{.623} & $-.101$ \\
+\midrule
+\multirow{8}{*}{GraphCodeBERT} & Big-Vul & \textbf{.970} & .529 & .679 & .753 & .512 & .552 & .488 & .507 & $-.396$ \\
+ & Devign & .723 & \textbf{.711} & .548 & .379 & .508 & .486 & .500 & .503 & $-.190$ \\
+ & Reveal & .658 & .523 & \textbf{.802} & .765 & .522 & .543 & .481 & .537 & $-.226$ \\
+ & PrimeVul & .900 & .544 & .677 & \textbf{.835} & .567 & .580 & .459 & .484 & $-.233$ \\
+ & VulDS & .634 & .544 & .672 & .761 & \textbf{.638} & .644 & .477 & .463 & $-.039$ \\
+ & VulDS-CCPP & .596 & .527 & .620 & .719 & .611 & \textbf{.622} & .485 & .485 & $-.044$ \\
+ & TitanVul & .397 & .490 & .486 & .333 & .461 & .455 & \textbf{.582} & .532 & $-.131$ \\
+ & ICVul & .552 & .503 & .571 & .475 & .515 & .503 & .521 & \textbf{.628} & $-.108$ \\
+\midrule
+\multirow{8}{*}{PLBART} & Big-Vul & \textbf{.862} & .540 & .734 & .807 & .574 & .581 & .469 & .472 & $-.265$ \\
+ & Devign & .577 & \textbf{.679} & .604 & .617 & .506 & .520 & .507 & .479 & $-.135$ \\
+ & Reveal & .652 & .518 & \textbf{.833} & .799 & .555 & .561 & .470 & .513 & $-.252$ \\
+ & PrimeVul & .668 & .533 & .689 & \textbf{.840} & .578 & .580 & .458 & .489 & $-.269$ \\
+ & VulDS & .629 & .537 & .634 & .746 & \textbf{.634} & .640 & .475 & .466 & $-.044$ \\
+ & VulDS-CCPP & .569 & .528 & .601 & .664 & .610 & \textbf{.613} & .492 & .495 & $-.047$ \\
+ & TitanVul & .397 & .494 & .472 & .348 & .458 & .474 & \textbf{.575} & .557 & $-.118$ \\
+ & ICVul & .549 & .509 & .550 & .511 & .509 & .501 & .539 & \textbf{.613} & $-.089$ \\
+\midrule
+\multirow{8}{*}{CodeT5} & Big-Vul & \textbf{.788} & .537 & .696 & .785 & .550 & .550 & .486 & .513 & $-.200$ \\
+ & Devign & .540 & \textbf{.618} & .605 & .640 & .509 & .525 & .514 & .490 & $-.072$ \\
+ & Reveal & .602 & .529 & \textbf{.769} & .759 & .514 & .518 & .482 & .510 & $-.210$ \\
+ & PrimeVul & .658 & .530 & .670 & \textbf{.818} & .550 & .556 & .473 & .506 & $-.255$ \\
+ & VulDS & .561 & .532 & .610 & .704 & \textbf{.592} & .597 & .500 & .489 & $-.021$ \\
+ & VulDS-CCPP & .535 & .526 & .547 & .633 & .568 & \textbf{.574} & .504 & .511 & $-.028$ \\
+ & TitanVul & .388 & .518 & .447 & .343 & .491 & .479 & \textbf{.522} & .509 & $-.068$ \\
+ & ICVul & .477 & .526 & .475 & .452 & .525 & .516 & .518 & \textbf{.561} & $-.063$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+Table~\ref{tab:crossF1} in Appendix~\ref{sec:appendix} reports the F1 matrix together with an all-positive baseline for every target. F1 is dominated by class prevalence on this benchmark, because 45.8\% of the VulDS test rows are positive. A predictor that labels every row positive therefore reaches F1 $=0.628$, which is indistinguishable from the 0.629 of the best VulDS-trained model. We do not use F1 to claim discrimination. Table~\ref{tab:operating} reports class-balanced and low-false-positive operating points for the two VulDS targets. On the VulDS test set the five models average macro-F1 0.581 against 0.314 for the all-positive predictor, MCC 0.184 against 0, PR-AUC 0.585 against the 0.458 prevalence, 13.4\% TPR at a 5\% false-positive rate against 5\% by chance, and 22.1\% TPR at 10\%. The signal is therefore weak but above chance at every operating point we measure. A Devign-trained model reaches F1 0.619 on VulDS at AUC 0.505, which is the same prevalence effect, because the Devign test set has a 45.7\% positive rate, so a model that over-predicts positives transfers under F1 and not under AUC. We read F1 only as a companion to AUC, MCC, and PR-AUC.
+
+PrimeVul and Big-Vul are not independent. Of 184,427 PrimeVul training samples, 82,061, or 44.5\%, carry a \texttt{big\_vul\_idx} pointer into Big-Vul, and our exact-duplicate audit of the training corpora finds 69,928 shared functions, which is 47.0\% of the Big-Vul training split and 39.6\% of the PrimeVul training split. The same audit finds 1,237 exact duplicates between the PrimeVul and Reveal training splits, and the whole VulDS-CCPP training split is contained in VulDS. We therefore report a second mean that excludes every pair with a documented provenance relation, namely the VulDS and VulDS-CCPP pair, the PrimeVul and Big-Vul pair, and the PrimeVul and Reveal pair, in both directions. The clean means are 0.579 for VulDS, 0.557 for VulDS-CCPP, 0.547 for Big-Vul, 0.538 for Reveal, 0.535 for Devign, 0.525 for PrimeVul, 0.519 for ICVul, and 0.455 for TitanVul, as reported in Table~\ref{tab:cleanmeans}. VulDS remains the best source. Its lead over Big-Vul widens from 0.009 to 0.032, and it moves from 0.001 behind PrimeVul to 0.054 ahead. Because the rule leaves a different number of clean targets per source, we read these means as a ranking check rather than as a precise effect size. An automated version of the rule excludes any pair whose exact-duplicate share exceeds 5\% of the smaller training corpus. It removes 20 directed pairs and gives 0.579 for VulDS, 0.540 for Devign, 0.531 for Big-Vul, 0.530 for PrimeVul, and 0.520 for Reveal. At a 1\% threshold TitanVul has no clean target left, so we cap the rule at 5\%. These overlaps also explain why the PrimeVul to Big-Vul cell of 0.879 for CodeBERT, the Reveal to PrimeVul cell of 0.765, and the Big-Vul to PrimeVul cell of 0.757 are the three highest off-diagonal entries.
+
+TitanVul and ICVul are the hardest targets. No source exceeds AUC 0.522 on TitanVul or 0.561 on ICVul, and VulDS-trained models reach 0.463 and 0.493. Their positive rates are 44.8\% and 33.5\%, close to the 45.8\% of VulDS, so prevalence alone does not explain the gap. The two datasets differ from VulDS and from each other in negative sampling, language mix, and label provenance. We do not have a controlled ablation that separates these factors, so we report the cells as measured and do not attribute the gap to label quality.
+
+Language is a second axis of variation within VulDS. Table~\ref{tab:langmodels} reports AUC and F1 for every language and every model on the 9,431-row audit build. Within a model, AUC varies by at most 0.09 across languages, whereas the spread across dataset means in Table~\ref{tab:crossAUC} is 0.35. Go attains the highest AUC for four of the five models (.630--.659), and C, C++, and Rust occupy the low end (.549--.598). JavaScript has the highest F1 for every model (.708--.717), but its positive rate is 55\%, so this ranking partly reflects class balance; AUC places Go above JavaScript for four of five models, with CodeT5 as the exception. Language coverage is therefore not the main source of difficulty: variation across languages is much smaller than variation across target datasets and label regimes.
+
+\begin{table}[H]
+\centering
+\caption{Per-language AUC and F1 of all five models on the descriptive audit snapshot (9,431 rows; 4,326 positives), used only for composition description and not for main comparisons. F1 uses each model's validation-selected threshold.}
+\label{tab:langmodels}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{%
+\begin{tabular}{lrrrrr}
+\toprule
+Language & CodeBERT & CodeBERTa & GC-BERT & PLBART & CodeT5 \\
+\midrule
+\multicolumn{6}{l}{\emph{AUC}} \\
+C & .581 & .585 & .586 & .582 & .551 \\
+C++ & .549 & .608 & .600 & .597 & .568 \\
+Go & .641 & .648 & .659 & .630 & .577 \\
+Java & .594 & .634 & .622 & .621 & .618 \\
+JavaScript & .636 & .616 & .633 & .615 & .582 \\
+Python & .631 & .623 & .632 & .614 & .587 \\
+Rust & .598 & .593 & .582 & .591 & .582 \\
+Overall & .626 & .625 & .633 & .620 & .594 \\
+\midrule
+\multicolumn{6}{l}{\emph{F1}} \\
+C & .582 & .576 & .568 & .578 & .558 \\
+C++ & .617 & .633 & .609 & .605 & .609 \\
+Go & .645 & .639 & .642 & .643 & .630 \\
+Java & .633 & .631 & .637 & .635 & .634 \\
+JavaScript & .717 & .711 & .715 & .711 & .708 \\
+Python & .605 & .607 & .607 & .600 & .603 \\
+Rust & .627 & .621 & .591 & .610 & .620 \\
+Overall & .632 & .631 & .630 & .630 & .624 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:match} equalizes training size and language. Every source is subsampled to 10,000 training samples and trained for seven epochs, which gives 2,191 optimizer updates and matches the 31,721-row VulDS run at two epochs with 1,984 updates. VulDS-CCPP is trained from the same 10k budget so that training and test languages match on the C/C++ target. On the VulDS test set, VulDS with 10k samples reaches 0.6056 on CodeBERTa and 0.6152 on GraphCodeBERT. PrimeVul reaches 0.5424 and 0.5259, Big-Vul reaches 0.5156 and 0.4997, and TitanVul reaches 0.4808 and 0.4953. Cutting VulDS to 10k costs only 0.023 and 0.022 AUC, which is 96\% to 97\% of native transfer.
+
+Big-Vul loses the most in-domain discriminability, falling from 0.9810 to 0.9328 on CodeBERTa and from 0.9703 to 0.9349 on GraphCodeBERT. Its exceptional self-test is therefore carried by the large training split rather than by transferable semantics. Language matching raises the C/C++ target by 0.009 and 0.018 but lowers the multilingual VulDS target by 0.035 and 0.020, so only 0.01 to 0.02 of the C/C++ gap is attributable to language.
+
+\begin{table}[H]
+\centering
+\caption{Scale- and language-matched transfer. The 10k arms train on 10,000 detection rows for seven epochs; native arms are 2-epoch auxiliary checkpoints. Entries are AUC on the VulDS test set, the C/C++ test set, and each source's own test set.}
+\label{tab:match}
+\small
+\fitwidth{%
+\begin{tabular}{lrcccccc}
+\toprule
+\multirow{2}{*}{Training source} & \multirow{2}{*}{$n_{\text{train}}$} & \multicolumn{3}{c}{CodeBERTa} & \multicolumn{3}{c}{GraphCodeBERT} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & VulDS & C/C++ & own & VulDS & C/C++ & own \\
+\midrule
+VulDS (native) & 31{,}721 & .6288 & .5816 & --- & .6367 & .6003 & --- \\
+VulDS (10k) & 10{,}000 & .6056 & .5627 & --- & .6152 & .5782 & --- \\
+VulDS-CCPP (10k, language-matched) & 10{,}013 & .5703 & .5713 & --- & .5949 & .5962 & --- \\
+Big-Vul (native) & 80{,}000 & .5291 & .5481 & .9810 & .5122 & .5523 & .9703 \\
+Big-Vul (10k) & 10{,}000 & .5156 & .5388 & .9328 & .4997 & .5305 & .9349 \\
+PrimeVul (native) & 80{,}000 & .5612 & .5766 & .8251 & .5668 & .5804 & .8348 \\
+PrimeVul (10k) & 10{,}000 & .5424 & .5498 & .7834 & .5259 & .5441 & .7940 \\
+TitanVul (native) & 60{,}422 & .4633 & .4583 & .5665 & .4606 & .4551 & .5815 \\
+TitanVul (10k) & 10{,}000 & .4808 & .4906 & .5249 & .4953 & .5054 & .5297 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ2. Evaluation Boundary and Temporal Extrapolation}\label{sec:rq2}
+
+Deterministic matching across the eight datasets yields per-dataset removals totaling 4,463, of which TitanVul accounts for 2,477, VulDS for 993, and VulDS-CCPP for 993, while the other datasets account for none under the training guard. Because VulDS-CCPP is a subset of VulDS and 47 TitanVul samples recur in VulDS, the distinct union is 3,423. Table~\ref{tab:dedup} breaks down the removals by dataset. The hash test retains or removes each training function and also checks validation against its own test set.
+
+The guard is directional by design, and we report both directions. Training-to-evaluation leakage is removed, as Table~\ref{tab:dedup} shows. Evaluation-to-training leakage cannot be removed without altering published test splits that other work cites, so we measure it instead of editing it. After the guard, no VulDS training function matches a Big-Vul, Devign, Reveal, TitanVul, or ICVul test function exactly, and two VulDS test functions match PrimeVul test functions, so residual contamination of an external test set by VulDS is at most 0.02\% of any target. The large overlaps lie between external training corpora: Big-Vul and PrimeVul share 69,928 functions, PrimeVul and Reveal 1,237, and TitanVul and ICVul 1,873. These are properties of the published releases, and Table~\ref{tab:overlap} reports them in both directions. Before deduplication, the TitanVul training set overlapped the PrimeVul and Devign test sets by 1,194 and 626 samples. The VulDS training set overlapped the PrimeVul test set by 975 samples. Removing these overlaps prevents cross-set scores from partly reflecting memorization.
+
+\begin{table}[H]
+\centering
+\caption{Cross-set deduplication audit under the training guard (training $\rightarrow$ evaluation direction). The distinct union removes the 993 C/C++ and 47 TitanVul samples that recur in VulDS.}
+\label{tab:dedup}
+\small
+\fitwidth{%
+\begin{tabular}{lrr}
+\toprule
+Training set & Removed & Post-dedup overlap \\
+\midrule
+VulDS & 993 & 0 \\
+VulDS-CCPP & 993 & 0 \\
+TitanVul & 2,477 & 0 \\
+Other five datasets & 0 & 0 \\
+\midrule
+Total (per-dataset) & 4,463 & --- \\
+Distinct union & 3,423 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Exact-duplicate audit of the training splits in both directions, on the descriptive audit snapshot. Percentages are shares of each dataset's training split. VulDS-CCPP is a subset of VulDS, so the containment is by construction.}
+\label{tab:overlap}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Pair & Shared functions & Share A & Share B \\
+\midrule
+Big-Vul / PrimeVul & 69,928 & 47.0\% & 39.6\% \\
+PrimeVul / Reveal & 1,237 & 0.7\% & 6.9\% \\
+TitanVul / ICVul & 1,873 & 3.1\% & 30.7\% \\
+VulDS-CCPP $\subset$ VulDS & 10,119 & 100\% & 31.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The audit also applies to evaluation splits. Big-Vul ships 33,050 test rows with 31,628 distinct functions, and 24,105 of them, or 76.2\%, are exact matches of Big-Vul training functions. Adding matches against PrimeVul training, Devign, and Reveal gives a union of 27,971. The cleaned test split contains 3,657 rows, one per retained function, with 134 positives, and validation shrinks from 33,049 published rows to 3,218 rows with 168 positives after the cross-dataset guard and the validation-test check. This result shows that a large share of Big-Vul's published test functions recur in its own training split. We therefore report Big-Vul self-test and transfer results on the cleaned test set.
+
+VulDS distinguishes fix-commit time, CVE disclosure time, and data-collection time. Each fix commit belongs to exactly one chronological split, with cut dates of 26 February and 20 April 2026. The latest training commit is 2026-02-26, validation covers 2026-02-26 to 2026-04-20, and test covers 2026-04-20 to 2026-08-15. The test set consists entirely of 2026 commits, which postdate all training commits. The five-model mean AUC on this test set is 0.627 with a standard deviation of 0.018. Table~\ref{tab:crossAUC} reports the per-model AUC on this test set and compares it with the other seven sources transferred to the same test set.
+
+To avoid relying on a single 2026 test set, we build a three-fold rolling extrapolation, reported in Table~\ref{tab:rolling}. Fold $Y$ trains on commits before year $Y$ and tests on commits from year $Y$. The training sizes are 10,724, 14,978, and 20,104 detection rows, and the test sizes are 5,127, 7,637, and 17,822 detection rows. The 2026 fold covers all 2026 commits, whereas the main test split covers 2026-04-20 to 2026-08-15, so the two test counts differ by construction. Test AUC is 0.627, 0.622, and 0.624 for CodeBERT and 0.625, 0.631, and 0.635 for GraphCodeBERT. The variation across folds is below 0.01, which is the order of seed variation. The temporal conclusion therefore does not depend on a single-year test set.
+
+Two properties of the folds require explanation. First, the folds do not nest. Fold 2025 trains on 14,978 rows, of which 10,738 also appear in fold 2024's splits and 4,240 do not. Conversely, 5,113 rows of fold 2024's splits are absent from fold 2025's training split, and only 22 of them enter the 2025 test split. Each fold is rebuilt with its own negative pairing and its own guard rather than being a prefix of one timeline, so the training sizes are not additive. Second, the 2026 fold is much larger than the others because the corpus is concentrated in 2026. Among the tiered candidates, 38\% carry a 2026 CVE year, while 16,045 earlier CVEs were dropped because no function could be extracted from their patches. This is a survival property of link-based collection and not a property of the evaluation. The 2026 test set is 3.5 times the 2024 test set, and AUC still varies by less than 0.01 across folds.
+
+\begin{table}[H]
+\centering
+\caption{Rolling-origin extrapolation by year. Fold $Y$ trains on commits earlier than year $Y$ and tests on commits from year $Y$. Counts are detection rows.}
+\label{tab:rolling}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\fitwidth{%
+\begin{tabular}{lrrrrr}
+\toprule
+Fold & Train / test rows & \multicolumn{2}{c}{AUC} & \multicolumn{2}{c}{$\mathrm{F1}(\tau^*)$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & CodeBERT & GC-BERT & CodeBERT & GC-BERT \\
+\midrule
+2024 & 10,724 / 5,127 & 0.6268 & 0.6252 & 0.6415 & 0.6406 \\
+2025 & 14,978 / 7,637 & 0.6219 & 0.6307 & 0.6360 & 0.6331 \\
+2026 & 20,104 / 17,822 & 0.6238 & 0.6352 & 0.6379 & 0.6399 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ3. Label Reliability and Source Stratification}\label{sec:rq3}
+
+Label reliability is supported by two independent automated validations. The first is a Joern CPG rule-based static reference set. The second is a blinded review by an independent language model that sees the code and patch but not the assigned label. The two procedures provide a second opinion on the same evidence.
+
+Of 1,300 references, 662 are comparable. Overall agreement is 86.6\% with a 95\% confidence interval of $[0.840,0.891]$. The comparable references are dominated by positive cases, so we report the prevalence-adjusted bias-adjusted kappa (PABAK) alongside raw agreement. PABAK is 0.73 and sensitivity is 0.895. Specificity is 0.429, based on 18 correct decisions among 42 negative references, with a Wilson interval of $[0.291,0.578]$; the negative support is thin, so we do not treat this estimate as stable. Cohen's kappa for the pipeline-versus-static pair is 0.223 with $[0.118,0.330]$, which is low because 94\% of the comparable references are positive. The disagreements are dominated by the pattern in which the static reference is positive and the language model is negative, so the review is more conservative than the static rules.
+
+Table~\ref{tab:strata} stratifies agreement by evidence source, with Wilson 95\% confidence intervals. Strong candidates agree at 0.899 $[0.863,0.926]$ and dominate the pooled estimate. Anchor candidates ($n{=}47$) agree at 0.957 $[0.858,0.988]$ and propagated candidates ($n{=}21$) at 0.857 $[0.654,0.950]$. Across the 424 evidence-bearing references, agreement is 0.903 with a 95\% confidence interval of $[0.871,0.928]$. The anchor and propagated intervals are wide because their reference sets are small, so we read them as consistent with, rather than equal to, the strong tier. Unresolved candidates form a coverage layer and are not used as evidence-bearing references.
+
+A separate language-model reviewer makes a blinded adversarial judgment on all 662 comparable samples. Agreement with the static reference is 73.3\% with a 95\% confidence interval of $[0.696,0.764]$, agreement with the pipeline labels is 73.4\% with $[0.698,0.766]$, and three-way agreement is 66.6\%. Cohen's kappa is 0.216 with $[0.138,0.292]$ against the pipeline labels and 0.145 with $[0.077,0.211]$ against the static reference; both values are low because 94\% of the references are positive. The reviewer is more adversarial than the static rules, and it still agrees on roughly three quarters of the samples, which provides a consistency check that does not reuse the original labels but is not a human reference.
+
+A blinded language-model review then evaluates all 384 propagated candidates against a three-level rubric. \emph{related} means that the candidate function itself contains a security-relevant operation that the carried value of the patch reaches. \emph{plausible} means that the code is consistent with the association but does not establish it. \emph{unrelated} means that no substantive relation holds. Strict association is the share of \emph{related} judgments and loose association is the share of \emph{related} or \emph{plausible} judgments. Over all 384 candidates the strict rate is 0.313 with $[0.268,0.361]$ and the loose rate is 0.565 with $[0.515,0.614]$. The primary $caller\_taint$ direction with 226 candidates reaches 0.447 and 0.708, whereas $callee\_trust$ with 158 candidates reaches 0.120 and 0.361. Hop-1 candidates reach 0.332 and 0.594 and hop-2 candidates 0.000 and 0.091. $callee\_trust$ is therefore a coverage layer rather than a precision layer, and hop-2 candidates are retained only for auditability. Strong and anchor support high-precision use, propagated $caller\_taint$ supports coverage-first use, and the unresolved layer records the coverage boundary. These are association rates against a blinded model reviewer and not human precision; Section~\ref{sec:threats} states what they do not establish.
+
+\begin{table}[H]
+\centering
+\caption{Agreement between the Joern reference and the weak labels on evidence-bearing references. Intervals are Wilson 95\% confidence intervals.}
+\label{tab:strata}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\fitwidth{%
+\begin{tabular}{lrrr}
+\toprule
+Source tier & $n$ & Agreement & 95\% CI \\
+\midrule
+strong & 356 & 0.899 & $[0.863,0.926]$ \\
+anchor & 47 & 0.957 & $[0.858,0.988]$ \\
+propagated & 21 & 0.857 & $[0.654,0.950]$ \\
+\midrule
+Evidence-bearing total & 424 & 0.903 & $[0.871,0.928]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ4. Construction Factors and Robustness}\label{sec:rq4}
+
+The section has three parts. The evidence-tier ablation uses a common 9,307-row test set from the earlier Full build, whereas the main Extended benchmark has 9,031 test rows, and shows how the tiers change coverage and ranking. The propagation analysis then isolates direction, depth, and decay and measures downstream metrics. The robustness part re-runs seeds, label noise, and data scale under the revised Extended labeling protocol.
+
+\textbf{Evidence-tier contribution.} Table~\ref{tab:layercurve} reports the cumulative evidence-tier experiment. Coverage grows from 19,546 to 31,721 detection training rows and the positive count from 8,918 to 14,715. The anchor tier adds 10,814 rows and raises AUC from 0.6152 to 0.6261 on CodeBERTa and from 0.6204 to 0.6372 on GraphCodeBERT. The propagated tier adds 515 rows and changes AUC by $+0.0032$ and $-0.0074$, and the unresolved tier adds 846 rows and changes it by $+0.0006$ and $+0.0017$. Three observations follow. First, the propagated tier expands candidate coverage. Second, its AUC change is direction-inconsistent across models. Third, propagation yields no consistent improvement in aggregate detection performance. The tier is therefore a coverage-oriented mechanism, and we make no equivalence claim.
+
+\textbf{Inter-procedural propagation sensitivity and downstream impact.} Table~\ref{tab:propsens} varies direction and hop limit at the default decay $\alpha{=}0.6$ while holding negatives, validation, and the test set fixed, and it now reports AUC for every arm; Table~\ref{tab:propsweep} in the appendix reports the $\alpha$ sweep. Every restricted configuration changes AUC by at most 0.012 relative to the default two-hop arm, and the sign differs between the two models in most arms, so no configuration gives a consistent ranking gain. Because the auxiliary test set is not the canonical one, we re-scored the two default arms on the 9,031-row Extended test set: the GraphCodeBERT gain reproduces (0.6308 to 0.6430), while CodeBERTa remains flat (0.6360 to 0.6357). At the candidate level, $caller\_taint$ ($n{=}226$) reaches strict/loose association 0.447/0.708, whereas $callee\_trust$ ($n{=}158$) reaches 0.120/0.361; hop-1 candidates reach 0.332/0.594 and hop-2 candidates 0.000/0.091. These rates use the strict and loose association criteria of Section~\ref{sec:rq3} and are not precision. Table~\ref{tab:propmetric} compares propagation off and on with four metrics. Adding the propagated tier adds 515 training rows and changes AUC by $-0.0004$ on CodeBERTa and $+0.0112$ on GraphCodeBERT, with PR-AUC moving in the same directions; F1 and MCC at the fixed 0.5 operating point are also direction-inconsistent. Propagation therefore enlarges the vulnerable-function set and preserves call-path provenance, with only marginal changes in aggregate detection metrics.
+
+\begin{table}[H]
+\centering
+\caption{Propagation-configuration sensitivity under the 2-epoch auxiliary protocol on the 9,307-row test set of the earlier Full build. The main Extended benchmark has 9,031 test rows. Added candidates are propagated positives retained in training, and negatives, validation, and the test set are fixed. $\Delta$AUC is relative to the default two-hop arm. On the canonical 9,031-row Extended test set the default arm gives 0.6360 for CodeBERTa and 0.6308 for GraphCodeBERT with propagation off, versus 0.6357 and 0.6430 with it on.}
+\label{tab:propsens}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{%
+\begin{tabular}{llcccccrr}
+\toprule
+Configuration & Direction & Hops & $\alpha$ & Added & CB AUC & $\Delta$ & GC AUC & $\Delta$ \\
+\midrule
+No propagation & --- & 0 & --- & 0 & 0.6336 & $+0.0004$ & 0.6288 & $-0.0112$ \\
+Caller-only & $caller\_taint$ & 2 & 0.6 & 148 & 0.6213 & $-0.0119$ & 0.6317 & $-0.0084$ \\
+Callee-only & $callee\_trust$ & 2 & 0.6 & 115 & 0.6288 & $-0.0043$ & 0.6331 & $-0.0069$ \\
+One-hop & Both & 1 & 0.6 & 243 & 0.6221 & $-0.0111$ & 0.6300 & $-0.0100$ \\
+Two-hop (default) & Both & 2 & 0.6 & 263 & \textbf{0.6332} & --- & \textbf{0.6400} & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Multi-metric propagation On/Off comparison on the 9,307-row test set of the earlier Full build (auxiliary protocol; the main Extended benchmark has 9,031 test rows) under the 2-epoch auxiliary protocol. Off is Strict (S+A) and On is Extended (S+A+P). AUC and PR-AUC are threshold-free; F1 and MCC use the fixed operating point 0.5. $\Delta$ is On$-$Off.}
+\label{tab:propmetric}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Model & Setting & AUC & $\Delta$AUC & F1 & $\Delta$F1 & PR-AUC & $\Delta$PR-AUC & MCC & $\Delta$MCC \\
+\midrule
+\multirow{2}{*}{CodeBERTa}
+ & Off & 0.6336 & --- & 0.5100 & --- & 0.5980 & --- & 0.1960 & --- \\
+ & On & 0.6332 & $-0.0004$ & 0.5052 & $-0.0048$ & 0.5952 & $-0.0028$ & 0.1935 & $-0.0025$ \\
+\midrule
+\multirow{2}{*}{GraphCodeBERT}
+ & Off & 0.6288 & --- & 0.5589 & --- & 0.5892 & --- & 0.1824 & --- \\
+ & On & 0.6400 & $+0.0112$ & 0.5276 & $-0.0312$ & 0.5988 & $+0.0097$ & 0.2006 & $+0.0182$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Robustness under the revised labeling protocol.} Table~\ref{tab:robust32k} reports seeds, label noise, and data scale on the Extended build (30,875 training rows and 9,031 test rows). The three-seed mean is $0.6255\pm0.0039$ on CodeBERTa and $0.6377\pm0.0079$ on GraphCodeBERT, and later changes are read against this seed band. Flipping 5\% and 10\% of training labels gives 0.6287 and 0.6254 on CodeBERTa and 0.6370 and 0.6244 on GraphCodeBERT, relative to clean baselines of 0.6316 and 0.6424; the changes are small and direction-inconsistent, so we claim only no consistent collapse at the evaluated rates. Down-sampling to 8k and 16k gives 0.6124 and 0.6207 on CodeBERTa and 0.6178 and 0.6304 on GraphCodeBERT, so the scale trend is monotone but the 16k-to-32k gain is small. The noise and scale groups each train once, so these results are descriptive rather than significance tests.
+
+\begin{table}[H]
+\centering
+\caption{Cumulative evidence-tier experiment with the main protocol. Columns add the strong, anchor, propagated, and unresolved tiers; test set: 9,307 rows of the earlier Full build (2-epoch auxiliary protocol; the main Extended benchmark has 9,031 test rows).}
+\label{tab:layercurve}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{%
+\begin{tabular}{lrrrr}
+\toprule
+ & S & S+A & S+A+P & Full \\
+\midrule
+Training rows & 19,546 & 30,360 & 30,875 & 31,721 \\
+Positive rate & 45.6\% & 46.3\% & 46.4\% & 46.4\% \\
+\midrule
+CodeBERTa AUC & 0.6152 & 0.6261 & 0.6293 & \textbf{0.6299} \\
+CodeBERTa F1@0.5 & 0.5508 & 0.5882 & 0.4677 & 0.4646 \\
+GraphCodeBERT AUC & 0.6204 & \textbf{0.6372} & 0.6298 & 0.6315 \\
+GraphCodeBERT F1@0.5 & 0.5109 & 0.5762 & 0.4952 & 0.4935 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Robustness under the Extended protocol (30,875 detection training rows, 9,031 test rows). AUC and $\Delta$AUC are relative to the clean seed-42 rerun.}
+\label{tab:robust32k}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrr}
+\toprule
+Model & Setting & AUC & $\Delta$ \\
+\midrule
+\multirow{6}{*}{CodeBERTa}
+ & Main, seed 42 & 0.6316 & -- \\
+ & Seed 43 & 0.6210 & $-0.0106$ \\
+ & Seed 44 & 0.6238 & $-0.0078$ \\
+ & Flip 5\% & 0.6287 & $-0.0029$ \\
+ & Flip 10\% & 0.6254 & $-0.0062$ \\
+ & 8k / 16k rows & 0.6124 / 0.6207 & $-0.0192$ / $-0.0109$ \\
+\midrule
+\multirow{6}{*}{GraphCodeBERT}
+ & Main, seed 42 & 0.6424 & -- \\
+ & Seed 43 & 0.6266 & $-0.0158$ \\
+ & Seed 44 & 0.6442 & $+0.0018$ \\
+ & Flip 5\% & 0.6370 & $-0.0054$ \\
+ & Flip 10\% & 0.6244 & $-0.0180$ \\
+ & 8k / 16k rows & 0.6178 / 0.6304 & $-0.0246$ / $-0.0120$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\textbf{Evidence traceability.} VulDS turns a label from a claim into an auditable object. The strong tier agrees with an independent static reference at 0.899 $[0.863,0.926]$. The anchor and propagated tiers are consistent with that reference but rest on small reference sets of 47 and 21 samples. The unresolved tier records candidates that remain outside the evidence boundary. The released records allow a user to inspect the commit, patch, affected lines, and rationale behind each label. The tiers also support view switching. Extended is the default and contains the strong, anchor, and propagated candidates, Strict contains the strong and anchor candidates, and Full forces the 582 $\mathrm{Unknown}$ candidates to positive for the ablation. This design lets a user choose a precision and coverage trade-off without rebuilding the dataset.
+
+\textbf{Evaluation boundary.} Duplicate removal and temporal splitting change the interpretation of detection scores. Big-Vul shares 76.2\% of its distinct test functions with its own training split, and its self-test AUC is 0.915. After the boundary is cleaned, its cross-target mean AUC is 0.578. VulDS reaches 0.627 on its own test set and 0.587 across datasets, and VulDS-CCPP reaches 0.606 and 0.563. The $8\times8$ matrix therefore gives a realistic view of cross-dataset detection, in which strong in-dataset scores do not necessarily transfer.
+
+\textbf{Implications for benchmark design.} The results show that label evidence and boundary auditing are complementary. Evidence without a boundary can inflate scores through duplication, and a boundary without evidence leaves labels unexplained. VulDS reports both. The released evidence records also support human review, which can be incorporated without rebuilding the dataset. The construction pipeline is dataset-independent, and the same boundary checks can be applied to other vulnerability collections.
+
+\section{Threats to Validity}\label{sec:threats}
+
+\textbf{Construct validity.} VulDS labels vulnerability-relatedness, not confirmed exploitability. The evidence tiers operationalize the label as a chain from CVE record to patch to function, and a candidate enters the dataset only if that chain survives denoising and context review. A positive is therefore a function that the patch changes in a security-relevant way, which is narrower than confirmed exploitability and wider than the presence of a known vulnerability pattern. The 582 unresolved candidates mark the coverage boundary and are used only in the Full view. Agreement figures are computed against two model-based references and never against human adjudication, and Cohen's kappa of 0.216 shows that raw agreement overstates reliability. The propagation association rates of 0.313 strict and 0.565 loose are likewise model judgments, so they bound precision from below rather than establish it.
+
+\textbf{Internal validity.} The labeling model and the blinded reviewer belong to one model family, and their independence is limited to different instances, different prompts, and a blinded adversarial stance, so a shared family prior can produce correlated errors. The Joern reference covers a fixed set of security-relevant operation patterns, and its negative support is 42 functions, which is why its specificity of 0.429 has a wide interval. Both references can therefore agree with the labels for the same reason the labels were produced. The robustness arms that vary label noise and data scale train once each, and the seed study re-trains one source only, so those results are descriptive and are read against the stated bands.
+
+\textbf{External validity.} The corpus covers seven languages, but C and C++ dominate, and the split is weighted toward 2026 commits because patch links survive better for recent code. Conclusions about cross-dataset transfer are measured on eight collections with different negative-sampling rules, and two of them, TitanVul and ICVul, are rebuilt under our protocol rather than used as published. Transfer numbers therefore describe these rebuilt variants. The pipeline depends on NVD metadata and on public repositories, so the frozen build is reproducible but a future crawl will not reproduce the same rows.
+
+\textbf{Conclusion validity.} Cross-target means are computed over different numbers of clean targets once same-origin pairs are removed, so we use them to check ranking rather than to estimate effect sizes. F1 is dominated by prevalence at a 45.8\% positive rate and is reported with an all-positive baseline, macro-F1, MCC, and PR-AUC. Differences below 0.007 for five-model means and below 0.014 for single models are not interpreted. No human gold standard is included in this paper.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We presented VulDS, a seven-language vulnerability dataset that records evidence for label review, follows call relations to recover related candidates, and separates training and evaluation data by fix-commit time. VulDS contains 21,533 library-level positive candidates, of which 20,538 enter a benchmark of 44,275 detection rows under the default Extended view. Its four evidence tiers support label inspection and view selection. Inter-procedural propagation broadens the set of vulnerability-related functions and preserves their call-path provenance, although its inclusion produces only marginal changes in downstream detection metrics. This result positions propagation as a coverage-oriented and auditable construction mechanism rather than a direct performance-enhancement technique. Joern static analysis and an independent blinded language-model review confirm that evidence-bearing tiers are consistent with a second view of the same code. Duplicate removal and chronological splitting keep the evaluation tied to later code, and cross-dataset deduplication keeps the comparison between datasets under a common boundary. Experiments with five pretrained code models on eight datasets show a mean AUC of 0.627 on the VulDS test set and 0.587 on the other datasets. The results show that cross-dataset detection remains substantially harder than in-dataset detection and that an audited boundary is necessary for realistic evaluation.
+
+\section*{Data availability}
+The dataset, construction pipeline, evaluation scripts, and the audit scripts behind every table are available in the anonymous review repository at \artifacturl{ARTIFACT-URL-TO-FILL}. The release contains the frozen dataset and its dataset card, the collection, denoising, labeling, propagation, and guard code with pinned model identifiers and prompts, the training and scoring scripts with the frozen-threshold protocol, and the scripts that regenerate every table. A \texttt{SHA256SUMS} file covers the frozen dataset and every result file, and \texttt{REPRODUCE.md} lists the commands that regenerate the cross-dataset, same-origin, operating-point, and propagation tables from the released result files.
+
+\bibliographystyle{ACM-Reference-Format}
+% Prebuilt BibTeX output (main.bbl) is included directly to avoid a
+% failed BibTeX pass; regenerate with \bibliography{main} when needed.
+\input{main.bbl}
+
+\clearpage
+\appendix
+\onecolumn
+\section{Additional Results and Audit Details}\label{sec:appendix}
+
+\subsection{Full F1 Matrix}\label{sec:fullmetrics}
+
+Table~\ref{tab:crossF1} reports the $8\times8$ cross-dataset F1 matrix under the protocol of Table~\ref{tab:crossAUC}.
+
+\begin{table}[H]
+\centering
+\caption{Eight-by-eight cross-dataset F1 matrix averaged over five models with the frozen threshold. The diagonal is the self-test. The last row is the all-positive predictor, which is the trivial baseline at each target's prevalence.}
+\label{tab:crossF1}
+\small
+\fitwidth{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Train$\backslash$Target & BigV & Dev & Rev & Prim & VulDS & V-CPP & Titan & ICV \\
+\midrule
+Big-Vul & \textbf{.621} & .083 & .124 & .097 & .101 & .108 & .117 & .104 \\
+Devign & .075 & \textbf{.651} & .186 & .059 & .619 & .585 & .615 & .495 \\
+Reveal & .064 & .164 & \textbf{.405} & .122 & .072 & .090 & .105 & .132 \\
+PrimeVul & .407 & .174 & .160 & \textbf{.222} & .098 & .172 & .127 & .171 \\
+VulDS & .081 & .589 & .203 & .073 & \textbf{.629} & .624 & .602 & .482 \\
+VulDS-CCPP & .075 & .600 & .183 & .062 & .626 & \textbf{.621} & .612 & .494 \\
+TitanVul & .071 & .624 & .174 & .056 & .620 & .587 & \textbf{.620} & .500 \\
+ICVul & .075 & .578 & .172 & .055 & .609 & .534 & .611 & \textbf{.513} \\
+\midrule
+All-positive & .071 & .628 & .173 & .056 & .628 & .621 & .619 & .502 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{All-pair and same-origin-excluded cross-target means over five models. \emph{Clean} excludes (VulDS, VulDS-CCPP), (PrimeVul, Big-Vul), and (PrimeVul, Reveal) in both directions; $n_T$ is the number of retained targets. \emph{Rule-5\%} additionally excludes every pair whose exact-duplicate share exceeds 5\% of the smaller training corpus. Self is the diagonal of Table~\ref{tab:crossAUC}.}
+\label{tab:cleanmeans}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Source & Self & All-pair & Clean & $n_T$ & Rule-5\% \\
+\midrule
+VulDS & 0.627 & 0.587 & \textbf{0.579} & 6 & 0.579 \\
+VulDS-CCPP & 0.606 & 0.563 & 0.557 & 6 & 0.544 \\
+Big-Vul & 0.915 & 0.578 & 0.547 & 6 & 0.531 \\
+Reveal & 0.807 & 0.571 & 0.538 & 6 & 0.520 \\
+Devign & 0.683 & 0.535 & 0.535 & 7 & 0.540 \\
+PrimeVul & 0.830 & 0.587 & 0.525 & 5 & 0.530 \\
+ICVul & 0.602 & 0.519 & 0.519 & 7 & 0.518 \\
+TitanVul & 0.568 & 0.455 & 0.455 & 7 & 0.467 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Operating points on the two VulDS test sets, averaged over five models. PR-AUC should be read against the positive rate, TPR@$k$\% against $k$\% by chance, and F1 against the all-positive baseline. Macro-F1 and MCC are computed at the fixed threshold 0.5.}
+\label{tab:operating}
+\small
+\setlength{\tabcolsep}{4pt}
+\fitwidth{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Target & $n$ & Pos & AUC & PR-AUC & TPR@5 & TPR@10 & Macro-F1 & MCC & F1 / all-pos \\
+\midrule
+VulDS & 9,031 & 45.8\% & 0.627 & 0.585 & 0.134 & 0.221 & 0.581 & 0.184 & 0.492 / 0.628 \\
+VulDS-CCPP & 1,863 & 45.0\% & 0.606 & 0.556 & 0.107 & 0.200 & 0.546 & 0.140 & 0.479 / 0.621 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+\textbf{Decay-parameter sensitivity.} We measure the decay parameter on the 158 $callee\_trust$ candidates under a stress-test threshold of 0.4, since the main Extended build applies no truncation. For any $\alpha\ge0.6$ the only difference is whether the 22 hop-2 candidates are retained, which is 0.1\% of the positives, so the default is a conservative choice rather than a tuned value. Table~\ref{tab:propsweep} reports the result.
+
+\begin{table}[H]
+\centering
+\caption{Decay-parameter ($\alpha$) sensitivity on the 158 $callee\_trust$ candidates at the stress-test threshold 0.4. Plausible rate is the share of retained candidates whose introduced variable is inspected or used; it is not the association rate of Section~\ref{sec:rq3}.}
+\label{tab:propsweep}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{%
+\begin{tabular}{lrrr}
+\toprule
+$\alpha$ (decay) & Retained / 158 & Retained share & Plausible rate \\
+\midrule
+0.3 & 0 & 0.0\% & --- \\
+0.6 & 136 & 86.1\% & 0.824 \\
+0.8 & 158 & 100.0\% & 0.829 \\
+0.95 & 158 & 100.0\% & 0.829 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Labeling Configuration and Prompts}\label{sec:llmconfig}
+
+Labeling uses \texttt{deepseek-v4-flash} through the provider's chat API. Each candidate receives three independent votes at temperature 0.2 with a per-vote cache salt, and the majority label is accepted only when at least two votes agree. Root-cause tracing runs for at most eight rounds at temperature 0.2 and stops when the model confidence reaches 0.66. Candidates that remain undecidable enter the unresolved tier instead of being forced to a label. The blinded reviewer is a separate instance, \texttt{deepseek-v4-pro}, run at temperature 0.0 with a 1,024-token cap. It receives the function, the patch, and the CVE description, but not the pipeline label, the evidence tier, or the root-cause rationale. The two models belong to one family, so the review is an independent-instance check rather than an independent-family check.
+
+Three prompt templates are used. The classification template asks whether the patched function contains a security-relevant change, forbids inferring from the commit message alone, and requires a JSON answer with \texttt{label}, \texttt{confidence}, and \texttt{security\_operation}. The root-cause template asks for the variable or condition that the patch makes safe, requires a file-and-line citation, and repeats until the citation is stable or eight rounds elapse. The propagation-review template presents the candidate function, the changed function, and the extracted call path, and asks for one of \emph{related}, \emph{plausible}, or \emph{unrelated} under the definitions of Section~\ref{sec:rq3}, with the instruction to default to \emph{unrelated} when the path does not reach a security-relevant operation. The verbatim templates, including the JSON schema and the retry wrapper, are released in \texttt{pipeline/prompts/}. Static extraction uses Joern code property graphs~\cite{joern} for call edges and \texttt{tree-sitter}~\cite{treesitter} for language-aware function boundaries; the exact build identifiers and the parser list are recorded in \texttt{pipeline/env/}.
+
+\subsection{Experiment Configuration}\label{sec:config}
+
+Table~\ref{tab:config} lists the data configuration, scale, splitting method, and random seed of every experiment.
+
+\begin{table}[H]
+\centering
+\caption{Configuration of each experiment. All rows use the same library build, the cross-set guard, sequence length 512, and learning rate $2\times10^{-5}$. Training budget and optimizer settings differ as listed.}
+\label{tab:config}
+\small
+\fitwidth{%
+\begin{tabular}{llrrrl}
+\toprule
+Experiment & Data source & Training samples & Test samples & Splitting & Random seed \\
+\midrule
+Main evaluation (RQ1) & Extended labels & 30,875 & 9,031 & Temporal 70/10/20 & 42 \\
+Evidence-tier cumulative (auxiliary, 9,307 test) & Tier-restricted subsets & 19,546--31,721 & 9,307 & Temporal 70/10/20 & 42 \\
+Scale and language controls (auxiliary) & VulDS / VulDS-CCPP / Big-Vul / PrimeVul / TitanVul & 10,000--10,013 (10k arms, 7 epochs) & 9,307 / 1,863 / own & Temporal 70/10/20 & 42 \\
+Rolling-origin extrapolation & Final labels & 10,724 / 14,978 / 20,104 & 5,127 / 7,637 / 17,822 & Rolling origin & 42 \\
+Robustness rerun & Extended labels & 30,875 (scale variants 8k/16k) & 9,031 & Temporal 70/10/20 & 42/43/44 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Reproducibility}\label{sec:repro}
+
+The pipeline, configurations, evaluation scripts, and frozen dataset are included in the anonymous review repository. The release contains a dataset card, deduplication-audit examples, the frozen-threshold protocol, and raw JSON results. Records are stored as JSONL with fields for sample identifier, function code, label, CVE identifier, commit hash, language, CWE, evidence tier, evidence lines, rationale, propagation metadata, and split. LLM records and Joern verification artifacts are included. Reproducibility relies on fixed seeds and the frozen-threshold protocol, where $\tau^*$ is selected on validation and then fixed for evaluation.
+
+\end{document}
