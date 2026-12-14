@@ -6,8 +6,6 @@ VulDS 是一个七语言、证据可追溯的漏洞数据集，配一套带审�
 
 ```
 VulDS-Overleaf-Final/   英文稿（pdflatex）：VulDS_en.tex、figures/、main.bbl、VulDS_en.pdf
-VulDS_中文版.tex        中文稿（xelatex），与根目录 figures/ 和 main.bbl 配合编译
-figures/                中文稿使用的图件
 artifact/               审计脚本、复现说明、校验和
 vulds/                  构建管线：采集、去噪、弱标注、传播、守卫
 dataset_code/           数据集构建相关代码
@@ -19,19 +17,10 @@ output/                 标注复核、传播核验、近重复审计的冻结�
 
 ## 编译
 
-英文稿
-
 ```
 cd VulDS-Overleaf-Final
 pdflatex VulDS_en.tex
 pdflatex VulDS_en.tex
-```
-
-中文稿
-
-```
-xelatex VulDS_中文版.tex
-xelatex VulDS_中文版.tex
 ```
 
 ## 复算
